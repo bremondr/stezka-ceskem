@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karty Stezka Českem</title>
+<meta name="claude:search" content="Prototyp karetní hry na motivy severní větve Stezky Českem: karty míst seřazené ze západu na východ, individuální a společná zadání, pravidla hratelná partie proti automatu, zápisky z testů a zkušební skládání úseku s rozpisem bodů a průběhem plnění zadání. Karty se dají filtrovat, upravovat, hodnotit (nechat, možná, vyhodit), komentovat a stáhnout k tisku. Žlutá hlavička se siluetou hor, barevné karty po oblastech.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181a);--ink:light-dark(#1b1d1f,#f1efe8);--mut:light-dark(#5a5f63,#b3b6b4);--pan:light-dark(#f0f0ec,#22272a);--lin:light-dark(#c9cac5,#454c50);--red:light-dark(#c21a27,#ff7a78);--zl:#f7cb2d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0}
+h2{font-size:30px;font-weight:700}h3{font-size:20px;font-weight:700}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,select,input,textarea{font:inherit;color:inherit}
+.b,select,input,textarea{min-height:44px;border:1.5px solid var(--lin);background:var(--bg);border-radius:6px;padding:8px 14px}
+.b{cursor:pointer;font-weight:600}.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.hl{background:#c21a27;border-color:#c21a27;color:#fff}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mut{color:var(--mut)}section{padding-block:24px 56px}[hidden]{display:none!important}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+@media(min-width:900px){.g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="kcss">
+.k{container-type:inline-size;aspect-ratio:63/88;position:relative;color:#1b1d1f;font-family:Barlow,"Segoe UI",sans-serif;text-align:left}
+.k>div{position:absolute;inset:0;background:#fff;border-radius:4.5cqw;overflow:hidden;box-shadow:0 0 0 1px #0003;display:flex;flex-direction:column}
+.k svg.a{display:block;width:100%;height:auto;flex:none}
+.k .c{position:absolute;left:0;top:4cqw;background:#fff;font:800 13cqw/1 "Barlow Semi Condensed",sans-serif;padding:1.5cqw 7cqw 1.5cqw 4cqw;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 50%,calc(100% - 5cqw) 100%,0 100%)}
+.k .bd{position:absolute;right:4cqw;top:4cqw;width:17cqw;height:17cqw;border-radius:50%;background:#f7cb2d;font:800 11cqw/17cqw "Barlow Semi Condensed",sans-serif;text-align:center}
+.k .t{padding:3cqw 5cqw 0;flex:1;display:flex;flex-direction:column}
+.k .n{font:700 9.6cqw/1.02 "Barlow Semi Condensed",sans-serif;text-wrap:balance;overflow-wrap:break-word}
+.k .p{font-size:6.3cqw;line-height:1.15;margin-top:2cqw;color:#474c50}
+.k .f{margin-top:auto;display:flex;justify-content:space-between;align-items:end;font-size:6.6cqw;font-weight:700;padding-bottom:3cqw}
+.k .f svg{width:36cqw;height:7cqw}
+.k .o{color:#fff;font-size:5.6cqw;font-weight:600;padding:1.5cqw 5cqw 2.4cqw;line-height:1.15}
+.k .o i{display:block;height:2cqw;margin-bottom:1.4cqw;background:#ffffff55;border-radius:1cqw;position:relative}
+.k .o i::after{content:"";position:absolute;left:var(--x);top:-.8cqw;width:3.6cqw;height:3.6cqw;margin-left:-1.8cqw;border-radius:50%;background:#fff}
+.k.z>div{justify-content:space-between;color:#fff;padding:7cqw}
+.k.z .h{font-size:6.6cqw;font-weight:600}.k.z .n{font-size:11.4cqw}.k.z .p{color:inherit;font-size:8.4cqw;line-height:1.2;font-weight:500}
+.k.z .bd{position:static;color:#1b1d1f;width:24cqw;height:24cqw;line-height:24cqw;font-size:15cqw}
+.k.z.s>div{background:#fff!important;color:#1b1d1f;border:4cqw solid #c21a27;padding:6cqw}
+.k.nb .n{position:absolute;left:0;right:0;bottom:7cqw;text-align:center;color:#fff;font-size:13cqw}
+</style></head><body>
+<style>
+header{background:var(--zl);color:#1b1d1f}
+header .w{padding-top:22px}h1{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1}
+header p{margin:8px 0 0;max-width:60ch;font-weight:500}
+#hr{display:block;width:100%;height:clamp(120px,24vw,220px)}#hr path{cursor:pointer}
+nav{background:#1b1d1f}nav .w{display:flex;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:50px;padding:0 16px;background:none;border:0;border-bottom:4px solid transparent;color:#fff;font-weight:600;cursor:pointer}
+nav button[aria-current=true]{border-color:var(--zl)}
+</style>
+<header><div class="w"><h1>Karty Stezka Českem</h1><p id="podt">Severní větev od nejzápadnějšího bodu k nejvýchodnějšímu. Klepni na kartu, uprav ji nebo ohodnoť.</p></div>
+<svg id="hr" aria-label="Silueta hor podél severní větve, klepnutím vybereš oblast" role="img"></svg></header>
+<nav><div class="w" id="nav"></div></nav>
+<style>
+.fil{margin-block:16px 18px}.fil input{flex:1 1 170px}.fil select{flex:1 1 150px}
+.kb{all:unset;cursor:pointer;display:block;position:relative;border-radius:8px}.kb:focus-visible{outline:3px solid #2a7de1;outline-offset:3px}
+.kb.ven{opacity:.35}.vs{position:absolute;z-index:2;right:6px;top:43%;background:#1b1d1f;color:#fff;font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px}
+</style>
+<main class="w">
+<section id="mista"><div class="r"><h2 id="mh"></h2></div><div class="r fil"><select id="f-obl" aria-label="Oblast"></select><select id="f-typ" aria-label="Typ"></select><select id="f-ver" aria-label="Hodnocení"><option value="">Každé hodnocení</option><option value="ano">Nechat</option><option value="mozna">Možná</option><option value="ven">Vyhodit</option><option value="pozn">S poznámkou</option><option value="nic">Bez hodnocení</option></select><input id="f-q" type="search" placeholder="Hledat místo" aria-label="Hledat místo"></div><div class="g" id="mg"></div></section>
+<section id="zadani" hidden><h2>Individuální zadání</h2><p class="mut">Body 4, 7 a 11 podle toho, jak často šlo zadání složit z 12 náhodně rozdaných karet tří oblastí. Číslo oblasti odpovídá barvě.</p><div class="g" id="zi"></div><h2 style="margin-top:40px">Společná zadání</h2><p class="mut">Vždy leží odkryté jedno. První hráč bere 5 bodů, ostatní do konce dalšího kola 2.</p><div class="g" id="zs"></div></section>
+<style>
+#us,#ruka{display:flex;overflow-x:auto;gap:6px;padding:14px;align-items:center}
+#us{background:var(--pan);border-radius:8px;min-height:192px;margin-block:12px}
+#us .kb{flex:0 0 118px}#us .mez{flex:none;width:66px;min-height:84px;padding:4px;font-size:13px;line-height:1.2;text-align:center}
+#us .mez[aria-pressed=true]{background:#22305c;color:#fff;border-color:#22305c}
+#ruka{gap:12px;padding:8px 4px 14px}#ruka .kb{flex:0 0 132px}#ruka .kb.in{outline:4px solid #c21a27}
+.zle{color:var(--red)}#z-stav{font-weight:600;margin:0}
+.dv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;margin-top:22px}@media(max-width:760px){.dv{grid-template-columns:minmax(0,1fr)}}
+#uc{width:100%;border-collapse:collapse;margin-top:10px}#uc td{padding:6px 0;border-bottom:1px solid var(--lin);vertical-align:top}#uc td+td{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+#uc .sk td{font-weight:700;padding-top:14px}#uc .so td{border:0;font:700 26px/1.2 "Barlow Semi Condensed",sans-serif;padding-top:12px}#uc .ne{opacity:.6}
+.uz{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:12px}
+.uz li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;background:var(--pan);border-radius:8px;padding:12px;outline:3px solid transparent}.uz li.ok{outline-color:#f0b400}
+.uz ul{list-style:none;padding:0;margin:6px 0}.uz ul li{all:unset;display:block;padding:4px 0}
+.uz .pr{display:flex;justify-content:space-between;gap:10px}.uz .ba{height:6px;border-radius:3px;background:var(--lin);overflow:hidden;margin-top:3px}.uz .ba i{display:block;height:100%;background:#c21a27}.uz .pl .ba i{background:#2f7d5b}
+.uz small{font-size:14px}.uz .b{font-size:15px;margin-top:4px}
+#ho{padding-left:22px}#ho li{margin-block:8px}
+</style>
+<section id="zkouska" hidden><h2>Zkus složit úsek</h2><p class="mut">Klepnutím vkládáš karty z ruky do úseku, řadí se samy podle čísla. Mezi karty můžeš dát nocleh, ten spotřebuje jednu volnou kartu.</p><div class="r"><select id="z-obl" aria-label="Trojice oblastí"></select><button class="b" id="z-nove">Rozdat znovu</button><button class="b" id="z-lizni">Líznout 2 karty</button><button class="b" id="z-nej">Ukázat nejlepší úsek</button></div>
+<div id="us"></div><div class="r" style="justify-content:space-between"><p id="z-stav" role="status"></p><button class="b hl" id="z-uzavri">Uzavřít úsek</button></div>
+<h3 id="rh" style="margin-top:20px"></h3><div id="ruka"></div>
+<div class="dv"><div><h3>Body za úsek</h3><table id="uc"></table></div><div><h3>Plnění zadání</h3><p id="z-msg" class="mut" role="status" style="margin:4px 0 0"></p><ul id="uz" class="uz"></ul></div></div>
+<div id="hb" hidden><h3 style="margin-top:30px">Uzavřené úseky</h3><ol id="ho"></ol><p id="hs" style="font-weight:600"></p></div></section>
+<style>
+body.hraje #hr,body.hraje #podt{display:none}body.hraje h1{font-size:28px}body.hraje header .w{padding-block:12px}
+#h-ba{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:2px solid var(--ink)}#h-ba h2{font-size:24px;margin:6px 0 10px}
+#h-kr{list-style:none;display:flex;gap:6px;margin:0;padding:0;font-size:14px;font-weight:600}#h-kr li{flex:1;padding:5px 8px;background:var(--pan);border-radius:4px;white-space:nowrap}#h-kr li[aria-current]{background:#f7cb2d;color:#1b1d1f}
+.b.zl{background:#f7cb2d;border-color:#f7cb2d;color:#1b1d1f}#h-zp{margin:10px 0 0;font-weight:600}
+#h-hr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}#h-hr div{background:var(--pan);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;outline:3px solid transparent}#h-hr .na{outline-color:#f7cb2d}#h-hr span:last-child{grid-column:1/-1;font-size:14px}#h-hr .bo{font-weight:700}
+#h-lg{padding-left:20px;margin:12px 0}#hrat h3{margin-top:24px}
+.ru{display:flex;overflow-x:auto;gap:12px;padding:8px 4px 12px;align-items:center}.ru .kb{flex:0 0 128px}.ru .kb:disabled{cursor:default}.ru .kb.in{outline:4px solid #c21a27}.ru .kb.jde:hover,.ru .kb.pryc:hover{outline:3px solid #f0b400}.ru .kb.pryc{outline:2px dashed #c21a27}
+.us{background:var(--pan);border-radius:8px;padding:14px;gap:8px;min-height:190px;margin-top:8px}.uk{flex:0 0 116px}.sl{flex:none;display:grid;gap:8px}.slot{width:108px;padding:8px 6px;font-size:14px;line-height:1.2;border:2px dashed #c21a27}.slot small{display:block;font-weight:400;font-size:13px;margin-top:3px}.slot.nn{border-color:#22305c;background:#22305c;color:#fff}.slot.nn .zle{color:#ffb3b1}
+#h-na .kb{flex:1 0 98px;max-width:140px}.uz .pr b{white-space:nowrap}
+.uz.dva{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+#h-nas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-block:18px}#h-nas label{font-weight:600}#h-nas select{display:block;width:100%;margin-top:4px;font-weight:400}
+#h-ta{border-collapse:collapse;width:100%;max-width:640px}#h-ta td,#h-ta th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--lin);font-size:15px}#h-ta th:first-child{text-align:left}#h-po{display:block;width:100%;max-width:640px;margin:6px 0 10px;font-weight:400}
+</style>
+<section id="hrat" hidden><div id="h-nas"><h2>Zahraj si partii</h2><p class="mut">Plná hra podle pracovních pravidel. Soupeře hraje jednoduchý automat, bere ze stejné nabídky a závodí o společné zadání.</p><div><label>Oblasti<select id="h-ob"></select></label><label>Soupeři<select id="h-bo"><option value="0">Sám</option><option value="1" selected>Jeden</option><option value="2">Dva</option></select></label><label>Délka hry<select id="h-ci"><option value="2">Krátká, do 2 úseků</option><option value="4" selected>Celá, do 4 úseků</option></select></label><label>Nocleh<select id="h-no"><option value="cely">Ruší celý přesun</option><option value="cast">Odpustí 1 sílu z přesunu</option></select></label></div><span class="r"><button class="b hl" id="h-st">Začít hru</button><button class="b" id="h-zpet">Zpět do rozehrané</button></span></div>
+<div id="h-hra" hidden><div id="h-ba"><ol id="h-kr"></ol><h2 id="h-vy" role="status"></h2><div class="r" id="h-tl"></div><p id="h-zp"></p></div>
+<div id="h-vy2" hidden><h3>Výsledek</h3><table id="h-ta"></table><p id="h-ti"></p><label for="h-po" style="font-weight:600">Jak se to hrálo?</label><textarea id="h-po" rows="3" maxlength="2000" placeholder="Co bavilo, co drhlo, kde ses nudil"></textarea><button class="b" id="h-ul">Uložit partii k iteraci</button> <span id="h-us2" class="mut" role="status"></span></div>
+<ul id="h-lg"></ul><div class="ru" id="h-vo"></div>
+<div id="h-de"><h3>Nabídka a balíček</h3><div class="ru" id="h-na"></div><h3>Tvůj úsek</h3><div class="ru us" id="h-us"></div><p id="h-si" style="margin:8px 0 0;font-weight:600"></p><p id="h-ne" class="zle" role="status" style="margin:4px 0 0"></p><h3 id="h-rt"></h3><div class="ru" id="h-ru"></div><h3>Zadání</h3><ul class="uz dva" id="h-uk"></ul></div>
+<div id="h-hr"></div><p id="h-ko" class="mut"></p><div id="h-so"></div><div id="h-vh"><h3>Tvoje uzavřené úseky</h3><ol id="h-ho"></ol></div><button class="b" id="h-nn" style="margin-top:20px">Začít jinou hru</button></div></section>
+<style>#pravidla ol,#pravidla ul{padding-left:22px;max-width:68ch}#pravidla li{margin-block:6px}#pravidla h3{margin-top:26px}#pravidla table{border-collapse:collapse;margin-top:8px}#pravidla td,#pravidla th{border-bottom:1px solid var(--lin);padding:6px 14px 6px 0;text-align:left}</style>
+<section id="pravidla" hidden><h2>Pravidla, první verze</h2><p class="mut">Pracovní návrh, jednou hraný s lidmi. Zápisky z testu jsou dole.</p>
+<h3>Příprava</h3><ul><li>Vyberte 3 sousední oblasti a zamíchejte jen jejich místa (podle oblastí 63 až 76 karet). Celá sada najednou je moc řídká, čísla by na sebe skoro nenavazovala.</li><li>Ze zadání vezměte ta, která patří k vybraným oblastem, a všechna obecná.</li><li>Každý dostane 6 karet míst a 3 individuální zadání, nechá si aspoň 2.</li><li>Odkryjte 5 míst jako nabídku a 1 společné zadání.</li></ul>
+<h3>Tah</h3><ol><li>Vezmi 2 karty z nabídky nebo z balíčku. Vzatá karta z nabídky se hned doplní. Místo karet si můžeš dobrat 2 individuální zadání a aspoň 1 si nechat.</li><li>Vylož až 2 karty do svého úseku, každou jako místo, nebo jako nocleh.</li><li>Můžeš úsek uzavřít a obodovat. Další začneš až v příštím tahu.</li><li>Na konci tahu máš v ruce nejvýš 6 karet, ostatní odhoď.</li></ol>
+<h3>Úsek</h3><ul><li>První dvě karty jsou start a cíl. Další vkládáš mezi ně podle čísla. Vyložené karty už nejde vzít zpět.</li><li>Síly smíš při skládání překročit, ale úsek pak nejde uzavřít.</li><li>Když nevidíš cestu dál, můžeš před vykládáním celý úsek zahodit bez bodů.</li><li>Uzavřít jde úsek aspoň ze 4 míst.</li><li>Na jeden den máš 8 sil. Každé místo stojí svou náročnost.</li><li>Přesun mezi sousedními místy stojí 1 sílu za každých celých 10 čísel rozdílu.</li><li>Nocleh je libovolná karta položená rubem nahoru mezi dvě místa, nikdy dva noclehy vedle sebe. Začíná nový den a přesun přes něj nic nestojí.</li></ul>
+<h3>Body za uzavřený úsek</h3><table><tr><th>Míst</th><td>4</td><td>5</td><td>6</td><td>7+</td></tr><tr><th>Bodů</th><td>3</td><td>6</td><td>10</td><td>15</td></tr></table><ul><li>K tomu body ze žlutých koleček všech míst v úseku.</li><li>A splněná zadání, která při uzavření ukážeš.</li></ul>
+<h3>Konec</h3><ul><li>Jakmile někdo uzavře 4. úsek, dohraje se kolo.</li><li>Nesplněná individuální zadání odečtou své body.</li></ul>
+<h3>Zápisky z testu 29. 12. 2026</h3><ul><li>Hra ve třech: 129, 129 a 160 bodů.</li><li>Celá partie trvala hodně dlouho, řádově 2 hodiny.</li><li>Rozdělaný úsek se nevyplatí zahodit, protože hráči zůstane viset stejný cíl.</li><li>Hra vede k dlouhému skládání, a tím i k dost dlouhým úsekům.</li><li>Jeden hráč čekal celou hru na karty pro cíl ze začátku a nedočkal se.</li><li>Povinnost nechat si jeden ze dvou dobraných cílů odrazuje od toho je brát, když nesplněné odečítají body.</li><li>Body za cíle a za karty působí opravdu nevyváženě.</li><li>Z partie proti automatu (41 : 133): dohrát kolo tak, aby šel uzavřít i rozestavěný úsek, který už uzavřít jde.</li></ul></section>
+<section id="tisk" hidden><h2>Tisk a export</h2><p style="max-width:62ch">Stáhneš soubor s kartami 63 × 88 mm, 9 na stránku A4. Otevři ho v prohlížeči a vytiskni v měřítku 100 %. Vyhozené karty se vynechají.</p><div class="r" id="tobl"></div><div class="r" style="margin-block:14px"><label class="r"><input type="checkbox" id="t-zad" checked style="min-height:24px;width:24px">Zadání k vybraným oblastem</label><label class="r"><input type="checkbox" id="t-rub" style="min-height:24px;width:24px">Ruby s noclehem</label></div><div class="r"><button class="b hl" id="t-html" disabled>Stáhnout karty k tisku</button><button class="b" id="t-csv" disabled>Stáhnout tabulku CSV</button></div><p id="t-st" class="mut" role="status"></p><div style="max-width:210px;margin-top:20px" id="rub"></div></section>
+</main>
+<style>
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:18px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}dialog::backdrop{background:#000a}
+#d-in{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px}@media(max-width:600px){#d-in{grid-template-columns:minmax(0,1fr)}#d-k{max-width:190px;margin:auto;width:100%}}
+#d-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}#d-f label{font-size:14px;font-weight:600}#d-f label>*{display:block;width:100%;margin-top:3px;font-size:16px;font-weight:400}#d-f .ce{grid-column:1/-1}
+</style>
+<dialog id="d" aria-label="Úprava karty"><div id="d-in"><div id="d-k"></div><div id="d-f"></div></div><div class="r" style="justify-content:space-between;margin-top:14px"><span id="d-s" class="mut" role="status"></span><span class="r"><button class="b" id="d-p" aria-label="Předchozí karta">←</button><button class="b" id="d-n" aria-label="Další karta">→</button><button class="b hl" id="d-x">Zavřít</button></span></div></dialog>
+<script src="mista.js"></script><script src="zadani.js"></script><script src="karty.js"></script><script src="hra.js"></script><script src="app.js"></script><script src="hra-ui.js"></script><script>STEZKA.spust()</script>
+</body></html>
