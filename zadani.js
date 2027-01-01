@@ -87,7 +87,10 @@ const VYPRAVY=[
 // body podle toho, jak často šlo zadání splnit z 12 náhodných karet 3 oblastí (4 snadné, 7 střední, 11 těžké)
 const BODY_ZADANI=[7,7,11,11,7,7,11,7,11,7,11,7,11,7,7,7,11,7,11,11,7,7,7,11,7,7,4,4,4,4,7,4,4,4,4,7,7,7,7,7,7,7,7,4,4,7,7,11,7,11];
 ZADANI.forEach((z,i)=>{z.body=BODY_ZADANI[i];if(z.p.obou)z.p.a=z.obl[0]});
-if(typeof module!=='undefined')module.exports={SIL,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
+// Zadání použitelná pro vybrané oblasti: patří k nim a z jejich karet jdou splnit (třeba tři různé oblasti ne, když se hraje na dvou)
+function zadaniPro(obl,karty){const typ={};karty.forEach(m=>typ[m.typ]=(typ[m.typ]||0)+1);
+ return ZADANI.filter(({obl:o,p})=>o.every(x=>obl.includes(x))&&(o.length||((p.obl||0)<=obl.length&&(p.ruz||0)<=Object.keys(typ).length&&karty.filter(m=>m.body>=3).length>=(p.nej||0)&&Object.entries(p.t||{}).every(([t,n])=>(typ[t]||0)>=n))))}
+if(typeof module!=='undefined')module.exports={zadaniPro,SIL,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
 // Rozbor zadání na dílčí podmínky: [popis, kolik je, kolik má být, karty, které přispívají]. Musí dávat stejný výsledek jako splneno().
 const MN={v:'Vrcholy',s:'Skály',w:'Vody',p:'Památky',o:'Obce',c:'Chaty'};
 function rozbor(p,k,noci=new Set()){

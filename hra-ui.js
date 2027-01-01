@@ -1,10 +1,11 @@
 // Hrát: zobrazení partie nad pravidly z hra.js. STEZKA dodává app.js (artefakt), nebo samostatne.js (testovací verze)
 {
 const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL=S.klic||'stezka-hra-v2';
-const X=Hra({m:najdi,z:zad,mista:s=>MISTA.filter(m=>m.obl>=s&&m.obl<s+3&&ok(m)).map(m=>m.id),ukoly:s=>ZADANI.filter(z=>ok(z)&&z.obl.every(o=>o>=s&&o<s+3)).map(z=>z.id),vypravy:()=>VYPRAVY.filter(ok).map(z=>z.id)});
+const karetZ=o=>MISTA.filter(m=>o.includes(m.obl)&&ok(m)).map(m=>najdi(m.id));
+const X=Hra({m:najdi,z:zad,mista:o=>karetZ(o).map(m=>m.id),ukoly:o=>zadaniPro(o,karetZ(o)).filter(ok).map(z=>z.id),vypravy:()=>VYPRAVY.filter(ok).map(z=>z.id)});
 let G=null,sel=null,zpet=[],vyb=[],nova=false,vzdat=false,zprava='',odLogu=0,bezi=false,ulozeno='';
 const uloz=()=>{try{localStorage.setItem(KL,JSON.stringify(G))}catch{}};
-const platna=g=>{try{return g?.v==2&&[...g.bal,...g.odh,...g.nab,...g.hr.flatMap(h=>[...h.ruka,...h.us.map(x=>x.id)])].every(id=>MISTA.some(m=>m.id==id))&&[...g.zbal,...g.volba,...(g.vyp?[g.vyp]:[]),...g.hr.flatMap(h=>h.zad)].every(id=>S.jeZad(id))}catch{return false}};
+const platna=g=>{try{if(g&&!g.obl)g.obl=[g.start,g.start+1,g.start+2];return g?.v==2&&[...g.bal,...g.odh,...g.nab,...g.hr.flatMap(h=>[...h.ruka,...h.us.map(x=>x.id)])].every(id=>MISTA.some(m=>m.id==id))&&[...g.zbal,...g.volba,...(g.vyp?[g.vyp]:[]),...g.hr.flatMap(h=>h.zad)].every(id=>S.jeZad(id))}catch{return false}};
 const cs=(n,a,b,c)=>`${n} ${n==1?a:n>1&&n<5?b:c}`;
 const karta=(id,cl='',at='')=>`<button class="kb ${cl}" data-id="${id}" ${at}>${kMisto(najdi(id))}</button>`;
 function ukol(id,s){const z=zad(id),ro=rozbor(z.p,s.k,s.noci),hot=s.k.length&&ro.every(x=>x.ok);return`<li class="${hot&&s.jde?'ok':''}"><div>${kZad(z)}</div><div><ul>${ro.map(x=>`<li class="${x.ok?'pl':''}"><div class="pr"><span>${x.ok?'✓ ':''}${x.t}</span><b>${x.ano?(x.ok?'ano':'ne'):x.n?`${x.m} z ${x.n}`:x.m}</b></div>${x.n?`<div class="ba"><i style="width:${Math.min(100,x.m/x.n*100)}%"></i></div>`:''}</li>`).join('')}</ul>${hot?`<b>${s.jde?`Při uzavření +${z.body}`:'Podmínky sedí, úsek ještě nejde uzavřít'}</b>`:''}</div></li>`}
@@ -46,10 +47,14 @@ function kresli(){const hr=$('hrat');if(hr.hidden)return;
 const po=()=>{uloz();kresli()},spi=ms=>new Promise(r=>setTimeout(r,ms));
 async function boti(){if(bezi)return;bezi=true;const g=G;while(G==g&&G.na>0&&G.faze!='konec'){po();await spi(700);if(G!=g)break;X.bot(G)}bezi=false;if(G!=g)return boti();if(G?.na>0&&G.faze!='konec')return boti();po()}
 const konecTahu=()=>{sel=null;zpet=[];vzdat=false;zprava='';if(!X.konecTahu(G))return po();odLogu=G.log.length;po();if(G.na>0)boti()};
-const start=()=>{G=X.nova({start:+$('h-ob').value,boti:+$('h-bo').value,vyp:$('h-ci').value,noc:$('h-no').value});G.id=String(Date.now());nova=false;sel=null;zpet=[];vyb=[];zprava='';odLogu=0;$('h-po').value='';po()};
-$('h-ob').innerHTML=OBLASTI.slice(0,7).map((_,i)=>`<option value="${i}" ${i==3?'selected':''}>${i+1} až ${i+3}: ${OBLASTI[i][0]} …</option>`).join('');
+const start=()=>{G=X.nova({obl:vybrane(),boti:+$('h-bo').value,vyp:$('h-ci').value,noc:$('h-no').value});G.id=String(Date.now());nova=false;sel=null;zpet=[];vyb=[];zprava='';odLogu=0;$('h-po').value='';po()};
+$('h-ob').innerHTML=OBLASTI.map((o,i)=>`<button type="button" class="b" data-o="${i}" style="--o:${BARVY[i]}" aria-pressed="${i>2&&i<6}">${i+1} ${o[0]}</button>`).join('')+'<button type="button" class="b" data-vse="1">Všechny / žádná</button>';
+const vybrane=()=>[...$('h-ob').querySelectorAll('[data-o][aria-pressed=true]')].map(b=>+b.dataset.o);
+function vyber(){const o=vybrane(),n=karetZ(o).length,h=+$('h-bo').value+1,min=MIN_KARET(h),malo=n<min,mezera=o.some((x,i)=>i&&x-o[i-1]>1);$('h-st').disabled=malo;$('h-oi').className=malo?'zle':'mut';
+ $('h-oi').textContent=(o.length?`${cs(o.length,'oblast','oblasti','oblastí')}, ${cs(n,'karta','karty','karet')}. `:'')+(malo?`Pro ${cs(h,'hráče','hráče','hráčů')} je potřeba aspoň ${min} karet, přidej oblast.`:mezera?'Oblasti na sebe nenavazují, přesuny mezi nimi budou drahé.':o.length>3?'Víc oblastí: karty jsou dál od sebe, hra bude delší a těžší.':'')}
 $('h-ci').innerHTML='<option value="nahodne">Náhodná</option>'+VYPRAVY.map(z=>`<option value="${z.id}">${z.nazev}</option>`).join('')+'<option value="">Bez podmínky, do 4 úseků</option>';
-$('h-st').onclick=start;$('h-zpet').onclick=()=>{nova=false;kresli()};$('h-nn').onclick=()=>{nova=true;kresli()};
+$('h-st').onclick=start;
+$('h-ob').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vse){const v=vybrane().length<9;$('h-ob').querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',v))}else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');vyber()};$('h-bo').onchange=vyber;vyber();$('h-zpet').onclick=()=>{nova=false;kresli()};$('h-nn').onclick=()=>{nova=true;kresli()};
 $('h-vo').onclick=e=>{const z=e.target.closest('.kb')?.dataset.z;if(z){vyb=vyb.includes(z)?vyb.filter(x=>x!=z):[...vyb,z];kresli()}};
 const vezmi=i=>{if(G.na||G.faze!='lizni')return;const id=X.vezmi(G,i);zprava=id?`Do ruky: ${najdi(id).c} ${najdi(id).nazev}.`:'Karty došly.';po()};
 $('h-na').onclick=e=>{const b=e.target.closest('.kb');if(b&&!b.disabled)vezmi(+b.dataset.n)};
@@ -59,7 +64,7 @@ $('h-tl').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retu
  if(a=='nechat'){X.nechej(G,vyb);vyb=[];po()}else if(a=='balik')vezmi(-1);else if(a=='dzad'){X.vezmiZad(G);zprava='';po()}else if(a=='zpet'){G=JSON.parse(zpet.pop());sel=null;po()}
  else if(a=='uzavrit'){const s=X.uzavri(G);zpet=[];sel=null;zprava=`Úsek za ${s.cel} bodů: místa ${s.mista}, délka ${s.del}, zadání ${s.zb}.`+(G.vylozil<2&&G.posledni==null?` Zbývá ti ${cs(2-G.vylozil,'vyložení','vyložení','vyložení')}, můžeš začít nový úsek.`:'')+(G.posledni===0?G.hr.length>1?' Soupeři mají ještě jeden tah.':' Tím hra končí.':'');po()}
  else if(a=='vzdat'){if(!vzdat){vzdat=true;return kresli()}vzdat=false;X.vzdej(G);zprava='Úsek je pryč, můžeš začít nový.';po()}else if(a=='konec')konecTahu();else if(a=='znovu'){nova=true;kresli()}};
-const zaznam=g=>({kdy:new Date().toISOString(),oblasti:g.start+1,souperi:g.hr.length-1,verze:2,podminka:g.vyp?zad(g.vyp).nazev:'',cil:g.cil,nocleh:g.noc,kol:g.kolo,poznamka:$('h-po').value,hraci:g.hr.map(h=>({jmeno:h.jmeno,...X.vysledek(h),...h.st,nesplneno:h.zad.length,useky:h.hotove}))});
+const zaznam=g=>({kdy:new Date().toISOString(),oblasti:g.obl.map(o=>o+1),souperi:g.hr.length-1,verze:2,podminka:g.vyp?zad(g.vyp).nazev:'',cil:g.cil,nocleh:g.noc,kol:g.kolo,poznamka:$('h-po').value,hraci:g.hr.map(h=>({jmeno:h.jmeno,...X.vysledek(h),...h.st,nesplneno:h.zad.length,useky:h.hotove}))});
 $('h-ul').onclick=async()=>{if(S.poslat)return S.poslat(zaznam(G),$('h-us2'));const db=S.db();if(!db)return;$('h-ul').disabled=true;const g=G;try{await db.doc('partie/'+g.id).set(JSON.parse(JSON.stringify(zaznam(g))));ulozeno=g.id;kresli()}catch{$('h-us2').textContent='Uložení se nepovedlo, zkus to znovu.';$('h-ul').disabled=false}};
 let puv=null;try{puv=JSON.parse(localStorage.getItem(KL))}catch{}
 self.HRAT={ukaz(){if(!G&&platna(puv))G=puv;puv=null;kresli();if(G&&G.na>0&&G.faze!='konec')boti()},stav:()=>G,nacti(g){if(platna(g))G=g}};

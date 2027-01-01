@@ -43,6 +43,22 @@ async def main():
     for _ in range(2): await g.locator('#h-ru .kb').first.click(); await g.locator('#h-us .slot').first.click()
     assert await g.locator('#h-us .uk').count() == 2 and not await g.locator('[data-a=uzavrit]').count()
     await g.click('[data-a=konec]')
+    # výběr oblastí a osm karet v ruce vedle sebe bez posouvání
+    await g.click('[data-a=znovu]') if await g.locator('[data-a=znovu]').count() else await g.click('#h-nn')
+    await g.click('[data-vse]'); await g.click('[data-vse]'); assert await g.is_disabled('#h-st')
+    await g.click('[data-o="4"]'); await g.select_option('#h-bo', '0'); assert await g.is_enabled('#h-st')
+    await g.select_option('#h-bo', '2'); assert await g.is_disabled('#h-st'); await g.click('[data-o="5"]')
+    await g.screenshot(path=f'{OUT}/vyber.png'); await g.click('#h-st')
+    assert await g.evaluate("HRAT.stav().obl.join()") == '4,5'
+    for i in range(2): await g.locator('#h-vo .kb').nth(i).click()
+    await g.click('[data-a=nechat]')
+    for _ in range(2): await g.click('[data-a=balik]')
+    for w, v in ((1024, 768), (1280, 800), (1920, 950), (2560, 1300)):
+      await g.set_viewport_size({'width': w, 'height': v}); await g.wait_for_timeout(150)
+      r = await g.evaluate("['h-ru','h-na'].map(i=>{const e=document.getElementById(i);return[e.children.length,e.scrollWidth-e.clientWidth,Math.round(e.children[0].offsetWidth)]})")
+      print(w, 'ruka a nabídka [karet, přesah, šířka karty]', r); assert r[0][0] == 8 and r[0][1] <= 0 and r[1][1] <= 0
+      if w >= 1920: d = await g.evaluate("Math.round(document.getElementById('h-ru').getBoundingClientRect().bottom+scrollY)"); print('  spodek ruky', d); assert d <= v
+      await g.screenshot(path=f'{OUT}/sirka-{w}.png')
     await g.set_viewport_size({'width': 390, 'height': 1000})
     await g.click('[data-t=zkouska]'); await g.click('#z-nej'); print(await g.inner_text('#z-pod'), '|', await g.inner_text('#z-stav'))
     await g.screenshot(path=f'{OUT}/usek.png', full_page=True)

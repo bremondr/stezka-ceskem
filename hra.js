@@ -1,11 +1,13 @@
-// Pravidla partie bez zobrazení. K = {m(id) karta, z(id) zadání, mista(start) id karet, ukoly(start) id zadání, vypravy() id podmínek výpravy}
+// Pravidla partie bez zobrazení. K = {m(id) karta, z(id) zadání, mista(oblasti) id karet, ukoly(oblasti) id zadání, vypravy() id podmínek výpravy}
 const LIMIT=6, NABIDKA=5;
+// kolik karet míst je potřeba, aby se hra nezasekla na prázdném balíčku
+const MIN_KARET=hracu=>hracu*10+5;
 function Hra(K,R=Math.random){
  const mich=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const X={};
  // podmínka výpravy: id, 'nahodne', nebo '' pro hru bez podmínky
  X.prav=G=>nastav(G.vyp&&K.z(G.vyp),G.noc);
- X.nova=({start,boti,vyp,noc})=>{if(vyp=='nahodne')vyp=mich(K.vypravy())[0]||'';const G={v:2,start,vyp,cil:nastav(vyp&&K.z(vyp),noc).cil,noc,kolo:1,na:0,faze:'zadani',lizl:0,vylozil:0,bal:mich(K.mista(start)),odh:[],nab:[],zbal:mich(K.ukoly(start)),volba:[],minV:2,posledni:null,log:[]};
+ X.nova=({obl,boti,vyp,noc})=>{if(vyp=='nahodne')vyp=mich(K.vypravy())[0]||'';const G={v:2,obl,vyp,cil:nastav(vyp&&K.z(vyp),noc).cil,noc,kolo:1,na:0,faze:'zadani',lizl:0,vylozil:0,bal:mich(K.mista(obl)),odh:[],nab:[],zbal:mich(K.ukoly(obl)),volba:[],minV:2,posledni:null,log:[]};
   G.hr=Array.from({length:boti+1},(_,i)=>({jmeno:i?'Soupeř '+'AB'[i-1]:'Ty',bot:i>0,ruka:G.bal.splice(0,LIMIT),us:[],zad:[],hotove:[],ceka:0,st:{tahu:0,bez:0,noci:0,vzdal:0,odhoz:0}}));
   G.nab=G.bal.splice(0,NABIDKA);
   G.hr.forEach((h,i)=>{const t=G.zbal.splice(0,3);if(i)h.zad=t.sort((a,b)=>K.z(a).body-K.z(b).body).slice(0,2),G.zbal.unshift(...t.slice(2));else G.volba=t});return G};
@@ -51,4 +53,4 @@ function Hra(K,R=Math.random){
   while(h.ruka.length>LIMIT){const x=[...h.ruka].sort((a,b)=>(X.pozice(h.us,a,false).length?5:0)+K.m(a).body-(X.pozice(h.us,b,false).length?5:0)-K.m(b).body)[0];X.odhod(G,x)}
   const kolo=G.kolo;G.log.push(`${kolo}. kolo, ${h.jmeno}: ${co.join(', ')}.`);X.konecTahu(G)};
  return X}
-if(typeof module!=='undefined')module.exports={Hra,LIMIT};
+if(typeof module!=='undefined')module.exports={Hra,LIMIT,MIN_KARET};
