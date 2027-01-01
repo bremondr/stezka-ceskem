@@ -1,11 +1,11 @@
 // Vytvoří PDF k testovací verzi: pravidla a karty k tisku do docs/ke-stazeni/.
 // node vydani/pdf.js <verze>        pravidla-<verze>.pdf a karty-<verze>.pdf, hotová verze se nepřepisuje
-// node vydani/pdf.js ukazka <soubor.pdf>   22 karet z oblasti 4 na vyzkoušení tisku a vzhledu, střídavě líc a rub
+// node vydani/pdf.js ukazka <soubor.pdf>   23 karet z oblasti 4 na vyzkoušení tisku a vzhledu, střídavě líc a rub
 // Potřebuje Chrome (cesta jde změnit proměnnou CHROME).
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const koren=path.join(__dirname,'..'),cti=f=>fs.readFileSync(path.join(koren,f),'utf8');
 Object.assign(globalThis,require('../mista.js'),require('../zadani.js'));
-const {kMisto,kZad,kRub,BARVY}=new Function(cti('karty.js')+';return{kMisto,kZad,kRub,BARVY}')();
+const {kMisto,kZad,kRub,kTahak,BARVY}=new Function(cti('karty.js')+';return{kMisto,kZad,kRub,kTahak,BARVY}')();
 const index=cti('index.html'),kcss=index.match(/<style id="kcss">([\s\S]*?)<\/style>/)[1];
 const pismo=[['Barlow','barlow',[400,500,600,700]],['Barlow Semi Condensed','barlow-semi-condensed',[600,700,800]]].flatMap(([n,s,v])=>v.flatMap(w=>[['latin-ext','U+0100-02BA,U+1E00-1E9F,U+20A0-20C0'],['latin','U+0000-00FF,U+02BB-02DC,U+2000-206F,U+20AC,U+2212']].map(([z,u])=>`@font-face{font-family:"${n}";font-weight:${w};unicode-range:${u};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname,'pismo',`${s}-${z}-${w}-normal.woff2`)).toString('base64')})}`))).join('');
 const html=(titul,css,telo)=>`<!DOCTYPE html><html lang="cs"><meta charset="utf-8"><title>${titul}</title><style>${pismo}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;color:#1b1d1f;font-family:Barlow,sans-serif}h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}${kcss}${css}</style><body>${telo}</body></html>`;
@@ -17,7 +17,7 @@ const dnes=(d=>`${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}`)(new Date
 const cssKaret=`@page{size:A4;margin:0}.pg{width:210mm;height:296.5mm;padding:16mm 10.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;break-after:page;overflow:hidden}.pg:last-child{break-after:auto}.k>div{border-radius:0}`;
 function karty(verze){
  const po9=x=>{const o=[];for(let i=0;i<x.length;i+=9)o.push(x.slice(i,i+9));return o};
- const casti=[...OBLASTI.map((o,i)=>[`${i+1} ${o[0]}`,MISTA.filter(m=>m.obl==i).map(kMisto),BARVY[i]]),['Individuální zadání',ZADANI.map(kZad),'#33383b'],['Podmínky výpravy',VYPRAVY.map(kZad),'#c21a27'],['Ruby karet míst (zásoby)',Array(9).fill(kRub),'#24503c']];
+ const casti=[...OBLASTI.map((o,i)=>[`${i+1} ${o[0]}`,MISTA.filter(m=>m.obl==i).map(kMisto),BARVY[i]]),['Individuální zadání',ZADANI.map(kZad),'#33383b'],['Podmínky výpravy a 4 taháky pro hráče',[...VYPRAVY.map(kZad),...Array(4).fill(kTahak)],'#c21a27'],['Ruby karet míst (zásoby)',Array(9).fill(kRub),'#24503c']];
  let s=2;const radky=casti.map(([n,k,b])=>{const p=Math.ceil(k.length/9),r=`<tr><td><i style="background:${b}"></i>${n}</td><td>${n.startsWith('Ruby')?'':k.length}</td><td>${p>1?`${s} až ${s+p-1}`:s}</td></tr>`;s+=p;return r}).join('');
  const css=cssKaret+`.uv{height:296.5mm;padding:20mm 18mm;break-after:page;font-size:12pt;line-height:1.45}.uv h1{font-size:30pt;font-weight:800}.uv h2{font-size:17pt;margin:8mm 0 2mm}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:1.4mm 4mm 1.4mm 0;border-bottom:.3mm solid #c9cac5}td:nth-child(n+2),th:nth-child(n+2){text-align:right}td i{display:inline-block;width:4mm;height:4mm;margin-right:3mm;vertical-align:-.5mm}`;
  return html(`Karty, testovací verze ${verze}`,css,`<div class="uv"><h1>Karty k tisku</h1><p>Stezka Českem, karetní hra, testovací verze ${verze} (${dnes})</p><h2>Co vytisknout</h2><p>Na jednu partii stačí <b>2 sousední oblasti</b>, zadání a podmínky výpravy. Tiskni na A4 v měřítku 100 %, bez přizpůsobení stránce. Karty mají 63 × 88 mm.</p><table><tr><th>Část</th><th>Karet</th><th>Strany</th></tr>${radky}</table><h2>Zásoby na rubu</h2><p>Každá karta místa se dá otočit a použít jako zásoby. Ruby nejsou nutné, stačí kartu položit lícem dolů. Když je chceš mít natištěné, vytiskni poslední stranu na zadní stranu každého listu s místy.</p></div>`+casti.flatMap(([,k])=>po9(k).map(p=>`<div class="pg">${p.join('')}</div>`)).join(''))}
@@ -25,7 +25,7 @@ function karty(verze){
 function ukazka(){
  const ids=['jested','hejnice','oresnik','vodopady-stolpichu','cihadla','smedava','jizera','protrzena-prehrada','jizerka','harrachov','mumlavsky-vodopad','vosecka-bouda','tvaroznik','pramen-labe','vysoke-kolo','lucni-bouda','obri-dul','snezka'],m=ids.map(i=>{const x=MISTA.find(m=>m.id==i);if(!x)throw Error('neznámé místo '+i);return x});
  const z=[...['Od pramene k vodopádu','Bouda k boudě','Krkonošská klasika'].map(n=>ZADANI.find(z=>z.nazev==n)),VYPRAVY.find(v=>v.nazev=='Týden dovolené')],rub=Array(9).fill(kRub),pg=k=>`<div class="pg">${k.join('')}</div>`;
- return html('Ukázka karet na vyzkoušení',cssKaret,pg(m.slice(0,9).map(kMisto))+pg(rub)+pg(m.slice(9).map(kMisto))+pg(rub)+pg(z.map(kZad)))}
+ return html('Ukázka karet na vyzkoušení',cssKaret,pg(m.slice(0,9).map(kMisto))+pg(rub)+pg(m.slice(9).map(kMisto))+pg(rub)+pg([...z.map(kZad),kTahak]))}
 
 // ---------- pravidla ----------
 // Text pravidel se bere ze záložky Pravidla v index.html, takže je v PDF i na webu stejný.

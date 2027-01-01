@@ -97,7 +97,7 @@ ZADANI.forEach((z,i)=>{z.body=BODY_ZADANI[i];if(z.p.obou)z.p.a=z.obl[0]});
 // Zadání použitelná pro vybrané oblasti: patří k nim a z jejich karet jdou splnit (třeba tři různé oblasti ne, když se hraje na dvou)
 function zadaniPro(obl,karty){const typ={};karty.forEach(m=>typ[m.typ]=(typ[m.typ]||0)+1);
  return ZADANI.filter(({obl:o,p})=>o.every(x=>obl.includes(x))&&(o.length||((p.obl||0)<=obl.length&&(p.ruz||0)<=Object.keys(typ).length&&karty.filter(m=>m.body>=3).length>=(p.nej||0)&&Object.entries(p.t||{}).every(([t,n])=>(typ[t]||0)>=n))))}
-if(typeof module!=='undefined')module.exports={zadaniPro,casy,dnu,zeDnu,cislo,zdrzeni,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
+if(typeof module!=='undefined')module.exports={zadaniPro,ZASOBY,PULDEN,DELKY,casy,dnu,zeDnu,cislo,zdrzeni,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
 // Rozbor zadání na dílčí podmínky: [popis, kolik je, kolik má být, karty, které přispívají]. Musí dávat stejný výsledek jako splneno().
 const MN={v:'Vrcholy',s:'Skály',w:'Vody',p:'Památky',o:'Obce',c:'Chaty'};
 function rozbor(p,k,noci=new Set()){

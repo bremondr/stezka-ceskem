@@ -11,7 +11,7 @@ $('f-obl').innerHTML='<option value="">Všechny oblasti</option>'+OBLASTI.map((o
 $('f-typ').innerHTML='<option value="">Všechny typy</option>'+Object.entries(TYPY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('z-obl').innerHTML=OBLASTI.slice(0,7).map((_,i)=>`<option value="${i}">Oblasti ${i+1} až ${i+3}: ${OBLASTI[i][0]} …</option>`).join('');
 $('tobl').innerHTML=OBLASTI.map((o,i)=>`<button class="b" data-o="${i}" aria-pressed="${i>2&&i<6}">${i+1} ${o[0]}</button>`).join('');
-$('rub').innerHTML=kRub;
+$('rub').innerHTML=kRub;$('tahak').innerHTML=kTahak;
 function hory(){const s=$('hr'),w=s.clientWidth,h=s.clientHeight;if(!w)return;const V=MISTA.filter(m=>m.vyska),X=c=>(c-1)/(MISTA.length-1)*w,Y=v=>h-14-(v-350)/1253*(h-44);
  const pts=[[1,520]];V.forEach((m,i)=>{const p=pts.at(-1);if(m.c-p[0]>2)pts.push([(p[0]+m.c)/2,Math.min(p[1],+m.vyska)*.72+20]);pts.push([m.c,+m.vyska])});pts.push([MISTA.length,480]);
  const at=c=>{for(let i=1;i<pts.length;i++)if(pts[i][0]>=c){const[a,b]=[pts[i-1],pts[i]];return a[1]+(b[1]-a[1])*(c-a[0])/(b[0]-a[0]||1)}return 480};
@@ -73,7 +73,7 @@ const krok=d=>otevri(seznam[(seznam.indexOf(akt)+d+seznam.length)%seznam.length]
 $('tobl').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')};
 function tiskHtml(){const O=[...document.querySelectorAll('#tobl [aria-pressed=true]')].map(b=>+b.dataset.o),ok=x=>x.ver!='ven',a=MISTA.map(M).filter(m=>O.includes(m.obl)&&ok(m)).map(kMisto);
  const str=(x,rub)=>{let o='';for(let i=0;i<x.length;i+=9){const p=x.slice(i,i+9);o+=`<div class="pg">${p.join('')}</div>`;if(rub)o+=`<div class="pg">${kRub.repeat(9)}</div>`}return o};
- const z=$('t-zad').checked?[...ZADANI.filter(z=>z.obl.every(o=>O.includes(o))),...VYPRAVY].map(ZZ).filter(ok).map(kZad):[];
+ const z=$('t-zad').checked?[...ZADANI.filter(z=>z.obl.every(o=>O.includes(o))),...VYPRAVY].map(ZZ).filter(ok).map(kZad).concat(Array(4).fill(kTahak)):[];
  return a.length?`<!DOCTYPE html><html lang="cs"><meta charset="utf-8"><title>Karty k tisku</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap"><style>@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}.pg{width:210mm;height:296mm;padding:16mm 10.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;break-after:page;overflow:hidden}${$('kcss').textContent}.k>div{border-radius:0}</style><body>${str(a,$('t-rub').checked)}${str(z)}</body></html>`:''}
 const csv=()=>'\ufeff'+[['poradi','km','nazev','oblast','typ','zdrzeni_dni','body','vyska','odbocka','popis','hodnoceni','poznamka'],...MISTA.map(M).map(m=>[m.c,m.km,m.nazev,OBLASTI[m.obl][0],TYPY[m.typ],String((m.nar-1)/2).replace('.',','),m.body,m.vyska,m.odb?'ano':'',m.popis,VER[m.ver]||'',m.pozn||'']),[],['zadani','nazev','oblasti','text','body','hodnoceni','poznamka'],...[...ZADANI,...VYPRAVY].map(ZZ).map(z=>[z.id,z.nazev,z.obl.map(o=>o+1).join(' a '),z.text,z.body,VER[z.ver]||'',z.pozn||''])].map(r=>r.map(v=>{v=String(v??'');if(/^[=+@-]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(';')).join('\r\n');
 self.tiskHtml=tiskHtml;
