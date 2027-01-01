@@ -1,12 +1,20 @@
 // Pravidla výpočtu a zadání. p = podmínka, kterou umí ověřit splneno().
 const SIL=8, KROK=10;
-// noc: 'cely' = nocleh ruší celý přesun, 'cast' = odpustí jen 1 sílu a zbytek jde do dalšího dne
-const PRAV={noc:'cely'};
+// Platná pravidla. noc: 'cely' = nocleh ruší celý přesun, 'cast' = odpustí jen 1 sílu a zbytek jde do dalšího dne.
+// Ostatní může změnit podmínka výpravy: sil na den, min/max míst v úseku, max dní, min noclehů, max náročnost místa, po kolika úsecích hra končí.
+const ZAKLAD={sil:SIL,minM:4,maxM:99,maxD:99,minN:0,maxNar:5,cil:4};
+const PRAV={noc:'cely',...ZAKLAD};
+const nastav=(pod,noc='cely')=>Object.assign(PRAV,ZAKLAD,pod?pod.p:{},{noc});
 const TYPY={v:'Vrchol',s:'Skály',w:'Voda',p:'Památka',o:'Obec',c:'Chata'};
 const presun=(a,b)=>Math.floor((b.c-a.c)/KROK);
 // karty seřazené podle čísla, noci = Set indexů, za kterými je nocleh (nocleh ruší cenu přesunu)
 function dny(k,noci){const d=[0];k.forEach((m,i)=>{if(i){if(noci.has(i-1))d.push(PRAV.noc=='cast'?Math.max(0,presun(k[i-1],m)-1):0);else d[d.length-1]+=presun(k[i-1],m)}d[d.length-1]+=m.nar});return d}
-const delka=n=>n<4?0:n==4?3:n==5?6:n==6?10:15;
+const DELKY=[[5,3],[7,5],[9,10]]; // od kolika míst, kolik bodů
+const delka=n=>DELKY.reduce((b,[m,v])=>n>=m?v:b,0);
+const mist=n=>n+(n==1?' místo':n>1&&n<5?' místa':' míst');
+// Co ještě brání uzavření úseku (prázdné pole = jde uzavřít)
+function brani(k,noci){const o=[],d=noci.size+1,P=PRAV;if(k.length<P.minM)o.push(`chybí ${mist(P.minM-k.length)}`);if(k.length>P.maxM)o.push(`nejvýš ${mist(P.maxM)}`);
+ if(k.length&&dny(k,noci).some(x=>x>P.sil))o.push(`některý den je přes ${P.sil} sil`);if(d>P.maxD)o.push(P.maxD==1?'bez noclehu':`nejvýš ${P.maxD} dny`);if(noci.size<P.minN)o.push('chybí nocleh');if(k.some(m=>m.nar>P.maxNar))o.push(`jen místa s náročností do ${P.maxNar}`);return o}
 var splneno=function(p,k,noci=new Set()){
  if(k.length<4)return false;
  const v=p.reg==null?k:k.filter(m=>m.obl==p.reg);
@@ -20,15 +28,7 @@ var splneno=function(p,k,noci=new Set()){
  if(p.obl&&new Set(k.map(m=>m.obl)).size<p.obl)return false;
  if(p.body&&v.reduce((s,m)=>s+m.body,0)<p.body)return false;
  if(p.tez&&v.filter(m=>m.nar>=4).length<p.tez)return false;
- if(p.max&&k.some(m=>m.nar>p.max))return false;
- if(p.do5&&k.at(-1).body!=5)return false;
  if(p.petky&&k.filter(m=>m.body==5).length<p.petky)return false;
- if(p.noci!=null&&noci.size!=p.noci)return false;
- if(p.minN&&noci.size<p.minN)return false;
- if(p.plny&&!dny(k,noci).includes(SIL))return false;
- if(p.rostouci&&k.some((m,i)=>i&&m.nar<k[i-1].nar))return false;
- if(p.blizko&&k.some((m,i)=>i&&m.c-k[i-1].c>p.blizko))return false;
- if(p.rozpeti&&k.at(-1).c-k[0].c<p.rozpeti)return false;
  return true}
 // oblast(i) | název | text | podmínka
 const ZADANI=[
@@ -69,29 +69,25 @@ const ZADANI=[
 [[],'Kronikář','3 památky odkudkoli',{t:{p:3}}],
 [[],'Sběrač vrcholů','4 vrcholy odkudkoli',{t:{v:4}}]
 ].map(([obl,nazev,text,p],i)=>({id:'i'+(i+1),druh:'i',obl,nazev,text,p}));
-const SPOLECNA=[
-['Na jeden zátah','Úsek bez noclehu',{noci:0}],
-['Hezky pomalu','Úsek se 2 noclehy',{minN:2}],
-['Přesně na doraz','Aspoň jeden den využije přesně 8 sil',{plny:1}],
-['Krok za krokem','Mezi sousedními místy je nejvýš 5 čísel',{blizko:5}],
-['Dálkoplaz','Mezi startem a cílem je aspoň 50 čísel',{rozpeti:50}],
-['Stále do kopce','Aspoň 5 míst a náročnost po cestě nikdy neklesne',{n:5,rostouci:1}],
-['Pohodový víkend','Všechna místa mají náročnost nejvýš 2',{max:2}],
-['Tvrdá škola','3 místa s náročností 4 a víc',{tez:3}],
-['Z města do hor','Start v obci, cíl na vrcholu',{odT:'o',doT:'v'}],
-['Z hor na pivo','Start na vrcholu, cíl v obci',{odT:'v',doT:'o'}],
-['Dlouhý pochod','Úsek aspoň ze 6 míst',{n:6}],
-['Pestrá cesta','5 různých typů míst',{ruz:5}],
-['Foťák v ruce','Místa v úseku dají dohromady aspoň 24 bodů',{body:24}],
-['Tři vrcholy','3 vrcholy v jednom úseku',{t:{v:3}}],
-['Mokré boty','2 vody v jednom úseku',{t:{w:2}}],
-['Důstojný konec','Cílem úseku je místo za 5 bodů',{do5:1}]
-].map(([nazev,text,p],i)=>({id:'s'+(i+1),druh:'s',obl:[],nazev,text,p,body:5}));
+// Podmínky výpravy: na začátku se otočí jedna a platí pro všechny celou hru
+const VYPRAVY=[
+['Prodloužený víkend','Každý úsek musíte stihnout za 3 dny.',{maxD:3,cil:3}],
+['Obyčejný víkend','Každý úsek musíte stihnout za 2 dny.',{maxD:2,cil:3}],
+['Nedělní výlet','Vyrážíte za tmy a večer musíte být doma. Na den máte 12 sil, úseky jsou bez noclehu.',{maxD:1,sil:12,cil:3}],
+['Týden dovolené','Času je dost, v každém úseku aspoň jednou přespíte.',{minN:1,cil:2}],
+['Dlouhý přechod','Kvůli pár kilometrům nejedete. Úsek má aspoň 6 míst.',{minM:6,cil:2}],
+['Vlak nepočká','Jízdenky už máte. Úsek má nejvýš 5 míst.',{maxM:5,cil:4}],
+['Puchýře','Nové boty byly chyba. Úsek má nejvýš 6 míst.',{maxM:6,cil:3}],
+['Těžký batoh','Zabalili jste všechno. Na den máte jen 7 sil.',{sil:7,cil:3}],
+['Krátké zimní dny','Stmívá se ve čtyři. Na den máte jen 6 sil.',{sil:6,cil:3}],
+['Nalehko','Bez stanu se jde líp. Na den máte 10 sil, ale v úseku nejvýš 1 nocleh.',{sil:10,maxD:2,cil:3}],
+['S dětmi','Jako místo jdou vyložit jen karty s náročností nejvýš 3.',{maxNar:3,cil:3}]
+].map(([nazev,text,p],i)=>({id:'v'+(i+1),druh:'s',obl:[],nazev,text:`${text} Hraje se do ${p.cil} úseků.`,p}));
 {const z=splneno;splneno=function(p,k,n){if(p.obou){const o=ob=>k.some(m=>m.obl==ob&&m.typ==p.obou);if(!(o(p.a)&&o(p.a+1)))return false}return z(p,k,n)}}
 // body podle toho, jak často šlo zadání splnit z 12 náhodných karet 3 oblastí (4 snadné, 7 střední, 11 těžké)
 const BODY_ZADANI=[7,7,11,11,7,7,11,7,11,7,11,7,11,7,7,7,11,7,11,11,7,7,7,11,7,7,4,4,4,4,7,4,4,4,4,7,7,7,7,7,7,7,7,4,4,7,7,11,7,11];
 ZADANI.forEach((z,i)=>{z.body=BODY_ZADANI[i];if(z.p.obou)z.p.a=z.obl[0]});
-if(typeof module!=='undefined')module.exports={SIL,TYPY,presun,dny,delka,splneno,ZADANI,SPOLECNA};
+if(typeof module!=='undefined')module.exports={SIL,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
 // Rozbor zadání na dílčí podmínky: [popis, kolik je, kolik má být, karty, které přispívají]. Musí dávat stejný výsledek jako splneno().
 const MN={v:'Vrcholy',s:'Skály',w:'Vody',p:'Památky',o:'Obce',c:'Chaty'};
 function rozbor(p,k,noci=new Set()){
@@ -103,23 +99,16 @@ function rozbor(p,k,noci=new Set()){
  if(p.odT)ano(`Start: ${TYPY[p.odT].toLowerCase()}`,a&&a.typ==p.odT,[a]);
  if(p.do!=null)ano(`Cíl v oblasti ${p.do+1}`,b&&k.length>1&&b.obl==p.do,[b]);
  if(p.doT)ano(`Cíl: ${TYPY[p.doT].toLowerCase()}`,b&&k.length>1&&b.typ==p.doT,[b]);
- if(p.do5)ano('Cíl je místo za 5 bodů',b&&k.length>1&&b.body==5,[b]);
  if(p.ruz){const s={};k.forEach(m=>s[m.typ]??=m);o.push(['Různé typy míst',Object.keys(s).length,p.ruz,Object.values(s)])}
  if(p.obl){const s={};k.forEach(m=>s[m.obl]??=m);o.push(['Různé oblasti',Object.keys(s).length,p.obl,Object.values(s)])}
  if(p.body)o.push(['Body z míst',v.reduce((s,m)=>s+m.body,0),p.body,[]]);
  if(p.tez){const x=v.filter(m=>m.nar>=4);o.push(['Náročnost 4 a víc'+z,x.length,p.tez,x])}
- if(p.max){const x=k.filter(m=>m.nar>p.max);o.push([`Místa s náročností nad ${p.max} (nesmí být žádné)`,x.length,0,x,x.length==0&&k.length>0])}
  if(p.petky){const x=k.filter(m=>m.body==5);o.push(['Místa za 5 bodů',x.length,p.petky,x])}
- if(p.noci!=null)o.push([p.noci?'Noclehy':'Noclehy (nesmí být žádný)',noci.size,p.noci,[],noci.size==p.noci&&k.length>0]);
- if(p.minN)o.push(['Noclehy',noci.size,p.minN,[]]);
- if(p.plny)o.push([`Dny využité přesně na ${SIL} sil`,k.length?dny(k,noci).filter(x=>x==SIL).length:0,1,[]]);
- if(p.rostouci){const x=k.filter((m,i)=>i&&m.nar<k[i-1].nar);o.push(['Místa, kde náročnost klesla (nesmí být žádné)',x.length,0,x,!x.length&&k.length>1])}
- if(p.blizko){const x=k.filter((m,i)=>i&&m.c-k[i-1].c>p.blizko);o.push([`Mezery nad ${p.blizko} čísel (nesmí být žádná)`,x.length,0,x,!x.length&&k.length>1])}
- if(p.rozpeti)o.push(['Čísel mezi startem a cílem',k.length>1?b.c-a.c:0,p.rozpeti,[]]);
  return o.map(([t,m,n,kt,ok])=>({t,m,n,kt,ok:ok??m>=n,ano:n==1&&/^(Start|Cíl)/.test(t)}))}
-// Nejlepší úsek z ruky (4 až 6 míst, nejvýš 2 noclehy); p = zadání, které musí splnit, nebo null
+// Nejlepší úsek z ruky (do 9 míst a 3 noclehů, podle platných pravidel); p = zadání, které musí splnit, nebo null
 function nejlepsi(ruka,p,hodnota){ruka=[...ruka].sort((a,b)=>a.c-b.c);let best=null;const n=ruka.length;
- for(let m=0;m<1<<n;m++){let c=0;for(let x=m;x;x&=x-1)c++;if(c<4||c>6)continue;const k=ruka.filter((_,i)=>m>>i&1),L=k.length-1,vol=n-c;
-  for(let a=-1;a<L;a++)for(let b=a;b<L;b++){if(a<0&&b>=0)break;const s=new Set([a,b].filter(x=>x>=0));if(s.size>vol||!dny(k,s).every(x=>x<=SIL)||p&&!splneno(p,k,s))continue;const h=hodnota(k,s);if(!best||h>best.h)best={h,k,noci:s}}}
+ for(let m=0;m<1<<n;m++){let c=0;for(let x=m;x;x&=x-1)c++;if(c<PRAV.minM||c>Math.min(9,PRAV.maxM))continue;const k=ruka.filter((_,i)=>m>>i&1);if(k.some(x=>x.nar>PRAV.maxNar))continue;const L=k.length-1,max=Math.min(3,n-c,PRAV.maxD-1);
+  // noclehy jen tam, kde jsou potřeba: jdi po dnech a zkoušej, po kterém místě přespat
+  const jdi=(od,s)=>{if(!brani(k,s).length&&(!p||splneno(p,k,s))){const h=hodnota(k,s);if(!best||h>best.h)best={h,k,noci:new Set(s)}}if(s.size<max)for(let i=od;i<L;i++){s.add(i);if(dny(k,s).slice(0,s.size).every(x=>x<=PRAV.sil))jdi(i+1,s);s.delete(i)}};jdi(0,new Set())}
  return best}
 if(typeof module!=='undefined')Object.assign(module.exports,{rozbor,nejlepsi,PRAV,SIL});

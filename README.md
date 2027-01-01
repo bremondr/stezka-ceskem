@@ -11,6 +11,6 @@ Hratelný prototyp běží jako [artefakt Karty Stezka Českem](https://claude.a
 - `hra.js`: pravidla partie a automatický soupeř, bez zobrazení
 - `karty.js`: vzhled karet
 - `app.js`, `hra-ui.js`, `index.html`: stránka
-- `testy/`: kontroly a simulace, spouští se přes `node testy/<soubor>`
+- `testy/`: kontroly a simulace, například `node testy/simulace.js` (partie automatů pro každou podmínku výpravy) nebo `python3 testy/prohlizec.py`
 
 Pravidla jsou v záložce Pravidla (`index.html`), i se zápisky z testů.
