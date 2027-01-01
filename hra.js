@@ -6,8 +6,8 @@ function Hra(K,R=Math.random){
  const mich=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const X={};
  // podmínka výpravy: id, 'nahodne', nebo '' pro hru bez podmínky
- X.prav=G=>nastav(G.vyp&&K.z(G.vyp),G.noc);
- X.nova=({obl,boti,vyp,noc})=>{if(vyp=='nahodne')vyp=mich(K.vypravy())[0]||'';const G={v:2,obl,vyp,cil:nastav(vyp&&K.z(vyp),noc).cil,noc,kolo:1,na:0,faze:'zadani',lizl:0,vylozil:0,bal:mich(K.mista(obl)),odh:[],nab:[],zbal:mich(K.ukoly(obl)),volba:[],minV:2,posledni:null,log:[]};
+ X.prav=G=>nastav(G.vyp&&K.z(G.vyp));
+ X.nova=({obl,boti,vyp})=>{if(vyp=='nahodne')vyp=mich(K.vypravy())[0]||'';const G={v:2,obl,vyp,cil:nastav(vyp&&K.z(vyp)).cil,kolo:1,na:0,faze:'zadani',lizl:0,vylozil:0,bal:mich(K.mista(obl)),odh:[],nab:[],zbal:mich(K.ukoly(obl)),volba:[],minV:2,posledni:null,log:[]};
   G.hr=Array.from({length:boti+1},(_,i)=>({jmeno:i?'Soupeř '+'AB'[i-1]:'Ty',bot:i>0,ruka:G.bal.splice(0,LIMIT),us:[],zad:[],hotove:[],ceka:0,st:{tahu:0,bez:0,noci:0,vzdal:0,odhoz:0}}));
   G.nab=G.bal.splice(0,NABIDKA);
   G.hr.forEach((h,i)=>{const t=G.zbal.splice(0,3);if(i)h.zad=t.sort((a,b)=>K.z(a).body-K.z(b).body).slice(0,2),G.zbal.unshift(...t.slice(2));else G.volba=t});return G};
@@ -21,7 +21,7 @@ function Hra(K,R=Math.random){
  X.vloz=(us,i,id,noc)=>[...us.slice(0,i),{id,noc:!!noc},...us.slice(i)];
  X.skore=(G,pi,us=G.hr[pi].us)=>{X.prav(G);const h=G.hr[pi],{k,noci}=X.usek(us),d=k.length?dny(k,noci):[0],br=brani(k,noci),mista=k.reduce((s,m)=>s+m.body,0),del=delka(k.length);
   const spl=h.zad.filter(id=>splneno(K.z(id).p,k,noci)),zb=spl.reduce((s,id)=>s+K.z(id).body,0);
-  return{k,noci,d,br,jde:!br.length,mista,del,spl,zb,cel:mista+del+zb}};
+  return{k,noci,d,cas:k.length?casy(k,noci):[],br,jde:!br.length,mista,del,spl,zb,cel:mista+del+zb}};
  X.vezmi=(G,i)=>{const h=G.hr[G.na];const id=i<0?lizniB(G):G.nab.splice(i,1)[0];if(id){h.ruka.push(id);dopln(G)}G.lizl++;if(G.lizl>1||!id)G.faze='vyloz';return id};
  X.vezmiZad=G=>{G.volba=G.zbal.splice(0,2);G.minV=0;G.faze='zadani'};
  X.nechej=(G,ids)=>{const h=G.hr[G.na];h.zad.push(...ids);G.zbal.push(...G.volba.filter(x=>!ids.includes(x)));G.volba=[];G.faze=G.minV==2?'lizni':'vyloz';G.minV=0};
@@ -39,7 +39,7 @@ function Hra(K,R=Math.random){
   return true};
  X.vysledek=h=>{const s=f=>h.hotove.reduce((a,x)=>a+x[f],0),minus=h.zad.reduce((a,id)=>a+K.z(id).body,0);return{mista:s('mista'),del:s('del'),zb:s('zb'),minus,cel:s('cel')-minus}};
  // jednoduchý soupeř: zkouší všechna vyložení jedné až dvou karet a hodnotí výsledný stav
- const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.sil)*3,0)-s.noci.size*1.5-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
+ const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.den)*3,0)-s.noci.size*1.5-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
   for(const id of G.hr[pi].zad)if(!s.spl.includes(id)){const r=rozbor(K.z(id).p,s.k,s.noci);v+=K.z(id).body*.45*r.reduce((a,x)=>a+(x.ok?1:x.n?Math.min(1,x.m/x.n):0),0)/r.length}
   const vejde=ruka.filter(id=>X.pozice(us,id,false).length).length;v+=s.k.length<cile?Math.min(vejde,cile-s.k.length)*1.3:0;if(s.k.length>1)v-=Math.max(0,s.k.at(-1).km-s.k[0].km-160)*.026;return v};
  const tahy=(us,ruka)=>{const o=[];for(const id of ruka)for(const noc of[false,true])for(const i of X.pozice(us,id,noc))o.push([id,i,noc]);return o};
