@@ -1,5 +1,5 @@
 // Místa severní větve v pořadí ze západu na východ. Z pořadí a délek oblastí se počítá kilometr na kartě.
-// název | typ (v vrchol, s skály, w voda, p památka, o obec, c chata) | hodin na místě 1–5 | body 0–3 | výška vrcholu | + = odbočka z hlavní trasy (odhad) | popisek
+// název | typ (v vrchol, s skály, w voda, p památka, o obec, c chata) | stupeň zdržení 1–5 (0, ½, 1, 1½, 2 dny) | body 0–3 | výška vrcholu | + = odbočka z hlavní trasy (odhad) | popisek
 const OBLASTI=[
 ["Ašsko a západní Krušnohoří","Krásná – Klínovec",110],
 ["Krušné hory","Krušné hory",162],

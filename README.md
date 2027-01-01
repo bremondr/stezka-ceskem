@@ -1,6 +1,6 @@
 # Stezka Českem, karetní hra
 
-Prototyp karetní hry o cestě po severu Česka, z Ašska až do Beskyd. Z karet míst skládáš úseky trasy, hlídáš čas, plánuješ noclehy a plníš zadání.
+Prototyp karetní hry o cestě po severu Česka, z Ašska až do Beskyd. Z karet míst skládáš úseky trasy, hlídáš zásoby a plníš zadání.
 
 **[Zahrát si testovací verzi](https://bremondr.github.io/stezka-ceskem/)**, běží v prohlížeči i na mobilu, sám nebo proti automatům.
 
@@ -8,7 +8,7 @@ Prototyp karetní hry o cestě po severu Česka, z Ašska až do Beskyd. Z karet
 
 - V každém tahu si vezmeš 2 karty a až 2 vyložíš do svého úseku.
 - První dvě místa jsou start a cíl, další vkládáš mezi ně podle pořadí na trase.
-- Den má 10 hodin. Každé místo nějakou dobu zabere a každých 20 km chůze je hodina. Libovolnou kartu můžeš otočit a použít jako nocleh.
+- Zásoby vydrží 4 dny. Za den ujdeš 25 km a některá místa tě zdrží. Libovolnou kartu můžeš otočit a doplnit jí zásoby.
 - Za uzavřený úsek dostaneš body za místa, délku a splněná zadání. Nesplněná zadání na konci body berou.
 - Podmínka výpravy, třeba Prodloužený víkend nebo Těžký batoh, mění pravidla pro celou partii.
 
@@ -19,7 +19,7 @@ Celá pravidla jsou v testovací verzi v záložce Pravidla. Tam je i PDF s prav
 Hra se teprve testuje, pravidla i body se budou měnit. Na konci partie jde zkopírovat výsledek i s poznámkou. Pošli ho autorům nebo ho vlož do [Issues](https://github.com/bremondr/stezka-ceskem/issues).
 
 - **Nezávislý projekt.** Hra není nijak spojená s projektem Stezka Českem ani jím schválená.
-- **Neověřená data.** Výběr a pořadí míst, kilometry, výšky, popisky i doby na místě jsou z velké části odhad. K plánování skutečné cesty je nepoužívej.
+- **Neověřená data.** Výběr a pořadí míst, kilometry, výšky, popisky i zdržení na místech jsou z velké části odhad. K plánování skutečné cesty je nepoužívej.
 
 ## Vývoj
 

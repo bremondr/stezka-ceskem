@@ -9,7 +9,7 @@ async def main():
     g = await b.new_page(viewport={'width': 720, 'height': 1300}); er = []
     g.on('pageerror', lambda e: er.append(str(e)))
     await g.goto(U + '#hrat', wait_until='domcontentloaded'); await g.wait_for_timeout(500)
-    for vyp, text in (('v4', 'Týden'), ('v6', 'Vlak')):
+    for vyp, text in (('v2', 'Týden'), ('v5', 'Vlak')):
       await g.select_option('#h-ci', vyp); await g.click('#h-st')
       assert text in await g.inner_text('#h-pd')
       assert await g.locator('[data-a=nechat]').is_disabled()

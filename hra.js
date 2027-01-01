@@ -39,7 +39,7 @@ function Hra(K,R=Math.random){
   return true};
  X.vysledek=h=>{const s=f=>h.hotove.reduce((a,x)=>a+x[f],0),minus=h.zad.reduce((a,id)=>a+K.z(id).body,0);return{mista:s('mista'),del:s('del'),zb:s('zb'),minus,cel:s('cel')-minus}};
  // jednoduchý soupeř: zkouší všechna vyložení jedné až dvou karet a hodnotí výsledný stav
- const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.den)*3,0)-s.noci.size*1.5-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
+ const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.zas)*3,0)-Math.max(0,s.d.reduce((a,x)=>a+x,0)-PRAV.celkem)*3-s.noci.size*.8-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
   for(const id of G.hr[pi].zad)if(!s.spl.includes(id)){const r=rozbor(K.z(id).p,s.k,s.noci);v+=K.z(id).body*.45*r.reduce((a,x)=>a+(x.ok?1:x.n?Math.min(1,x.m/x.n):0),0)/r.length}
   const vejde=ruka.filter(id=>X.pozice(us,id,false).length).length;v+=s.k.length<cile?Math.min(vejde,cile-s.k.length)*1.3:0;if(s.k.length>1)v-=Math.max(0,s.k.at(-1).km-s.k[0].km-160)*.026;return v};
  const tahy=(us,ruka)=>{const o=[];for(const id of ruka)for(const noc of[false,true])for(const i of X.pozice(us,id,noc))o.push([id,i,noc]);return o};
@@ -47,7 +47,7 @@ function Hra(K,R=Math.random){
   if(!h.zad.length&&G.zbal.length>1&&G.posledni==null){X.vezmiZad(G);const t=[...G.volba].sort((a,b)=>K.z(a).body-K.z(b).body);X.nechej(G,[t[0]]);co.push('dobral si zadání')}
   else while(G.faze=='lizni'){let nej=-1,nv=2;G.nab.forEach((id,i)=>{const b=H(h.us,h.ruka);const v=h.us.length?Math.max(...X.pozice(h.us,id,false).map(p=>H(X.vloz(h.us,p,id),h.ruka)),b-9)-b:K.m(id).body+.5;if(v>nv){nv=v;nej=i}});const id=X.vezmi(G,nej);co.push(nej<0?'lízl z balíčku':`vzal ${K.m(id).nazev}`)}
   const vykladej=()=>{while(G.vylozil<2){const z=H(h.us,h.ruka);let b=null,bv=z+.3;for(const t of tahy(h.us,h.ruka)){const us=X.vloz(h.us,t[1],t[0],t[2]),r=h.ruka.filter(x=>x!=t[0]);let v=H(us,r);if(G.vylozil<1&&r.length)for(const u of tahy(us,r))v=Math.max(v,H(X.vloz(us,u[1],u[0],u[2]),r.filter(x=>x!=u[0]))-.4);if(v>bv){bv=v;b=t}}
-   if(!b)break;X.zahraj(G,...b);co.push(b[2]?'položil nocleh':`vyložil ${K.m(b[0]).nazev}`)}};vykladej();
+   if(!b)break;X.zahraj(G,...b);co.push(b[2]?'doplnil zásoby':`vyložil ${K.m(b[0]).nazev}`)}};vykladej();
   const s=X.skore(G,pi);if(s.jde){const jeste=s.k.length<Math.min(6,PRAV.maxM)&&G.posledni==null&&h.ruka.some(id=>X.pozice(h.us,id,false).some(p=>{const q=X.skore(G,pi,X.vloz(h.us,p,id));return q.jde&&q.cel>s.cel+3}));if(!jeste){X.uzavri(G);co.push(`uzavřel úsek za ${s.cel} bodů`);if(G.posledni==null)vykladej()}}
   else if(!G.vylozil&&h.ceka>1&&h.us.length){X.vzdej(G);co.push('vzdal rozestavěný úsek')}
   while(h.ruka.length>LIMIT){const x=[...h.ruka].sort((a,b)=>(X.pozice(h.us,a,false).length?5:0)+K.m(a).body-(X.pozice(h.us,b,false).length?5:0)-K.m(b).body)[0];X.odhod(G,x)}
