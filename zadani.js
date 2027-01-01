@@ -1,12 +1,12 @@
 // Pravidla výpočtu a zadání. p = podmínka, kterou umí ověřit splneno().
-const SIL=8, KROK=10;
+const SIL=8, KROK=50; // sil na den, kilometrů za 1 sílu při přesunu
 // Platná pravidla. noc: 'cely' = nocleh ruší celý přesun, 'cast' = odpustí jen 1 sílu a zbytek jde do dalšího dne.
 // Ostatní může změnit podmínka výpravy: sil na den, min/max míst v úseku, max dní, min noclehů, max náročnost místa, po kolika úsecích hra končí.
 const ZAKLAD={sil:SIL,minM:4,maxM:99,maxD:99,minN:0,maxNar:5,cil:4};
 const PRAV={noc:'cely',...ZAKLAD};
 const nastav=(pod,noc='cely')=>Object.assign(PRAV,ZAKLAD,pod?pod.p:{},{noc});
 const TYPY={v:'Vrchol',s:'Skály',w:'Voda',p:'Památka',o:'Obec',c:'Chata'};
-const presun=(a,b)=>Math.floor((b.c-a.c)/KROK);
+const presun=(a,b)=>Math.floor((b.km-a.km)/KROK);
 // karty seřazené podle čísla, noci = Set indexů, za kterými je nocleh (nocleh ruší cenu přesunu)
 function dny(k,noci){const d=[0];k.forEach((m,i)=>{if(i){if(noci.has(i-1))d.push(PRAV.noc=='cast'?Math.max(0,presun(k[i-1],m)-1):0);else d[d.length-1]+=presun(k[i-1],m)}d[d.length-1]+=m.nar});return d}
 const DELKY=[[5,3],[7,5],[9,10]]; // od kolika míst, kolik bodů

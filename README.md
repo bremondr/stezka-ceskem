@@ -19,7 +19,7 @@ Celá pravidla jsou v testovací verzi v záložce Pravidla. Tam je i PDF s prav
 Hra se teprve testuje, pravidla i body se budou měnit. Na konci partie jde zkopírovat výsledek i s poznámkou. Pošli ho autorům nebo ho vlož do [Issues](https://github.com/bremondr/stezka-ceskem/issues).
 
 - **Nezávislý projekt.** Hra není nijak spojená s projektem Stezka Českem ani jím schválená.
-- **Neověřená data.** Výběr a pořadí míst, výšky, popisky i náročnost jsou z velké části odhad. K plánování skutečné cesty je nepoužívej.
+- **Neověřená data.** Výběr a pořadí míst, kilometry, výšky, popisky i náročnost jsou z velké části odhad. K plánování skutečné cesty je nepoužívej.
 
 ## Vývoj
 
@@ -27,7 +27,7 @@ Zdrojový kód je čisté HTML, CSS a JavaScript bez závislostí.
 
 | Soubor | Co v něm je |
 |---|---|
-| `mista.js` | karty míst, pořadí řádků určuje číslo karty |
+| `mista.js` | karty míst v pořadí na trase, z délek etap se počítá kilometr na kartě |
 | `zadani.js` | výpočet sil a bodů, zadání a podmínky výpravy |
 | `hra.js` | pravidla partie a automatický soupeř |
 | `karty.js` | vzhled karet |

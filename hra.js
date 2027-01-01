@@ -41,7 +41,7 @@ function Hra(K,R=Math.random){
  // jednoduchý soupeř: zkouší všechna vyložení jedné až dvou karet a hodnotí výsledný stav
  const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.sil)*3,0)-s.noci.size*1.5-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
   for(const id of G.hr[pi].zad)if(!s.spl.includes(id)){const r=rozbor(K.z(id).p,s.k,s.noci);v+=K.z(id).body*.45*r.reduce((a,x)=>a+(x.ok?1:x.n?Math.min(1,x.m/x.n):0),0)/r.length}
-  const vejde=ruka.filter(id=>X.pozice(us,id,false).length).length;v+=s.k.length<cile?Math.min(vejde,cile-s.k.length)*1.3:0;if(s.k.length>1)v-=Math.max(0,s.k.at(-1).c-s.k[0].c-34)*.12;return v};
+  const vejde=ruka.filter(id=>X.pozice(us,id,false).length).length;v+=s.k.length<cile?Math.min(vejde,cile-s.k.length)*1.3:0;if(s.k.length>1)v-=Math.max(0,s.k.at(-1).km-s.k[0].km-160)*.026;return v};
  const tahy=(us,ruka)=>{const o=[];for(const id of ruka)for(const noc of[false,true])for(const i of X.pozice(us,id,noc))o.push([id,i,noc]);return o};
  X.bot=G=>{X.prav(G);const pi=G.na,h=G.hr[pi],co=[];const H=(us,r)=>hodnot(G,pi,us,r);
   if(!h.zad.length&&G.zbal.length>1&&G.posledni==null){X.vezmiZad(G);const t=[...G.volba].sort((a,b)=>K.z(a).body-K.z(b).body);X.nechej(G,[t[0]]);co.push('dobral si zadání')}

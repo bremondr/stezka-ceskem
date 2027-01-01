@@ -1,4 +1,4 @@
-// Místa severní větve v pořadí ze západu na východ. Pořadí v souboru = číslo karty.
+// Místa severní větve v pořadí ze západu na východ. Z pořadí a délek oblastí se počítá kilometr na kartě.
 // název | typ (v vrchol, s skály, w voda, p památka, o obec, c chata) | náročnost 1–5 | body 0–3 | výška vrcholu | + = odbočka z hlavní trasy (odhad) | popisek
 const OBLASTI=[
 ["Ašsko a západní Krušnohoří","Krásná – Klínovec",110],
@@ -224,4 +224,9 @@ Nejvýchodnější bod ČR|p|2|3|||Tady stezka končí`];
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const MISTA=[];
 MISTA_TXT.forEach((b,o)=>b.trim().split('\n').forEach(l=>{const[nazev,typ,nar,body,vyska,odb,popis]=l.split('|');MISTA.push({c:MISTA.length+1,id:slug(nazev),nazev,typ,nar:+nar,body:+body,vyska,odb:!!odb,popis,obl:o})}));
-if(typeof module!=='undefined')module.exports={OBLASTI,MISTA,slug};
+// Kilometr na trase od nejzápadnějšího bodu. Zatím odhad: délky oblastí odpovídají oficiálním etapám,
+// místa jsou v každé oblasti rozložená rovnoměrně. Přesný kilometr se zapíše do KM_PRESNE jako 'id':kilometr.
+const KM_PRESNE={};
+{let od=0;OBLASTI.forEach(([,,delka],o)=>{const a=MISTA.filter(m=>m.obl==o);a.forEach((m,i)=>{const podil=o==0&&i==0?0:o==OBLASTI.length-1&&i==a.length-1?1:(i+.5)/a.length;m.km=KM_PRESNE[m.id]??Math.round(od+delka*podil)});od+=delka})}
+const KM_CELKEM=OBLASTI.reduce((s,o)=>s+o[2],0);
+if(typeof module!=='undefined')module.exports={KM_CELKEM,OBLASTI,MISTA,slug};

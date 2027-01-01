@@ -1,6 +1,6 @@
 // Hrát: zobrazení partie nad pravidly z hra.js. STEZKA dodává app.js (artefakt), nebo samostatne.js (testovací verze)
 {
-const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL=S.klic||'stezka-hra-v2';
+const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL=S.klic||'stezka-hra-km';
 const karetZ=o=>MISTA.filter(m=>o.includes(m.obl)&&ok(m)).map(m=>najdi(m.id));
 const X=Hra({m:najdi,z:zad,mista:o=>karetZ(o).map(m=>m.id),ukoly:o=>zadaniPro(o,karetZ(o)).filter(ok).map(z=>z.id),vypravy:()=>VYPRAVY.filter(ok).map(z=>z.id)});
 let G=null,sel=null,zpet=[],vyb=[],nova=false,vzdat=false,zprava='',odLogu=0,bezi=false,ulozeno='';
@@ -56,7 +56,7 @@ $('h-ci').innerHTML='<option value="nahodne">Náhodná</option>'+VYPRAVY.map(z=>
 $('h-st').onclick=start;
 $('h-ob').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vse){const v=vybrane().length<9;$('h-ob').querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',v))}else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');vyber()};$('h-bo').onchange=vyber;vyber();$('h-zpet').onclick=()=>{nova=false;kresli()};$('h-nn').onclick=()=>{nova=true;kresli()};
 $('h-vo').onclick=e=>{const z=e.target.closest('.kb')?.dataset.z;if(z){vyb=vyb.includes(z)?vyb.filter(x=>x!=z):[...vyb,z];kresli()}};
-const vezmi=i=>{if(G.na||G.faze!='lizni')return;const id=X.vezmi(G,i);zprava=id?`Do ruky: ${najdi(id).c} ${najdi(id).nazev}.`:'Karty došly.';po()};
+const vezmi=i=>{if(G.na||G.faze!='lizni')return;const id=X.vezmi(G,i);zprava=id?`Do ruky: ${najdi(id).nazev}, ${najdi(id).km}. km.`:'Karty došly.';po()};
 $('h-na').onclick=e=>{const b=e.target.closest('.kb');if(b&&!b.disabled)vezmi(+b.dataset.n)};
 $('h-ru').onclick=e=>{const b=e.target.closest('.kb');if(!b||b.disabled)return;const id=b.dataset.id;if(G.faze=='odhod'){X.odhod(G,id);if(G.hr[0].ruka.length<=LIMIT)return konecTahu();return po()}sel=sel==id?null:id;vzdat=false;kresli();if(sel)$('h-us').querySelector('.slot')?.scrollIntoView({block:'nearest',inline:'center'})};
 $('h-us').onclick=e=>{const b=e.target.closest('.slot');if(!b||!sel)return;zpet.push(JSON.stringify(G));if(!X.zahraj(G,sel,+b.dataset.i,!!b.dataset.n))zpet.pop();sel=null;zprava='';po()};
