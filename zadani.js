@@ -28,7 +28,7 @@ var splneno=function(p,k,noci=new Set()){
  if(p.obl&&new Set(k.map(m=>m.obl)).size<p.obl)return false;
  if(p.body&&v.reduce((s,m)=>s+m.body,0)<p.body)return false;
  if(p.tez&&v.filter(m=>m.nar>=4).length<p.tez)return false;
- if(p.petky&&k.filter(m=>m.body==5).length<p.petky)return false;
+ if(p.nej&&k.filter(m=>m.body>=3).length<p.nej)return false;
  return true}
 // oblast(i) | název | text | podmínka
 const ZADANI=[
@@ -63,7 +63,7 @@ const ZADANI=[
 ...[['Dva krušné štíty','v'],['Skály na obou březích','s'],['Hřebenové vyhlídky','v'],['Dvoje skály','s'],['Pevnostní pás','p'],['Dva hřebeny','v'],['Hrady východu','p'],['Mezi hrady a kostely','p']].map(([n,t],i)=>[[i,i+1],n,`${{v:'Vrchol',s:'Skály',p:'Památka'}[t]} z oblasti ${i+1} a ${{v:'vrchol',s:'skály',p:'památka'}[t]} z oblasti ${i+2}`,{obou:t}]),
 [[],'Všeho trochu','4 různé typy míst v jednom úseku',{ruz:4}],
 [[],'Velký oblouk','Úsek přes 3 oblasti',{obl:3}],
-[[],'Sbírka klenotů','2 místa za 5 bodů',{petky:2}],
+[[],'Sbírka klenotů','2 místa za 3 body',{nej:2}],
 [[],'Milovník skal','3 skály odkudkoli',{t:{s:3}}],
 [[],'Od pramene k prameni','3 vody odkudkoli',{t:{w:3}}],
 [[],'Kronikář','3 památky odkudkoli',{t:{p:3}}],
@@ -103,7 +103,7 @@ function rozbor(p,k,noci=new Set()){
  if(p.obl){const s={};k.forEach(m=>s[m.obl]??=m);o.push(['Různé oblasti',Object.keys(s).length,p.obl,Object.values(s)])}
  if(p.body)o.push(['Body z míst',v.reduce((s,m)=>s+m.body,0),p.body,[]]);
  if(p.tez){const x=v.filter(m=>m.nar>=4);o.push(['Náročnost 4 a víc'+z,x.length,p.tez,x])}
- if(p.petky){const x=k.filter(m=>m.body==5);o.push(['Místa za 5 bodů',x.length,p.petky,x])}
+ if(p.nej){const x=k.filter(m=>m.body>=3);o.push(['Místa za 3 body',x.length,p.nej,x])}
  return o.map(([t,m,n,kt,ok])=>({t,m,n,kt,ok:ok??m>=n,ano:n==1&&/^(Start|Cíl)/.test(t)}))}
 // Nejlepší úsek z ruky (do 9 míst a 3 noclehů, podle platných pravidel); p = zadání, které musí splnit, nebo null
 function nejlepsi(ruka,p,hodnota){ruka=[...ruka].sort((a,b)=>a.c-b.c);let best=null;const n=ruka.length;
