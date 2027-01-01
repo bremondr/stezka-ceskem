@@ -31,7 +31,7 @@ function Hra(K,R=Math.random){
  X.vzdej=G=>{const h=G.hr[G.na];G.odh.push(...h.us.map(x=>x.id));h.us=[];h.st.vzdal++};
  X.odhod=(G,id)=>{const h=G.hr[G.na];h.ruka=h.ruka.filter(x=>x!=id);G.odh.push(id);h.st.odhoz++};
  // vrací false, když je v ruce moc karet
- X.konecTahu=G=>{const h=G.hr[G.na];if(h.ruka.length>LIMIT){G.faze='odhod';return false}h.st.tahu++;if(!G.vylozil){h.st.bez++;h.ceka++}else h.ceka=0;G.lizl=G.vylozil=0;G.uzavreno=false;G.faze='lizni';G.na=(G.na+1)%G.hr.length;
+ X.konecTahu=G=>{const h=G.hr[G.na];if(h.ruka.length>LIMIT){G.faze='odhod';return false}h.st.tahu++;if(!G.vylozil){h.st.bez++;h.ceka++}else h.ceka=0;G.lizl=G.vylozil=0;G.faze='lizni';G.na=(G.na+1)%G.hr.length;
   if(G.na===G.posledni){G.faze='konec';return true}
   if(!G.na)G.kolo++;
   return true};
@@ -44,9 +44,9 @@ function Hra(K,R=Math.random){
  X.bot=G=>{X.prav(G);const pi=G.na,h=G.hr[pi],co=[];const H=(us,r)=>hodnot(G,pi,us,r);
   if(!h.zad.length&&G.zbal.length>1&&G.posledni==null){X.vezmiZad(G);const t=[...G.volba].sort((a,b)=>K.z(a).body-K.z(b).body);X.nechej(G,[t[0]]);co.push('dobral si zadání')}
   else while(G.faze=='lizni'){let nej=-1,nv=2;G.nab.forEach((id,i)=>{const b=H(h.us,h.ruka);const v=h.us.length?Math.max(...X.pozice(h.us,id,false).map(p=>H(X.vloz(h.us,p,id),h.ruka)),b-9)-b:K.m(id).body+.5;if(v>nv){nv=v;nej=i}});const id=X.vezmi(G,nej);co.push(nej<0?'lízl z balíčku':`vzal ${K.m(id).nazev}`)}
-  while(G.vylozil<2){const z=H(h.us,h.ruka);let b=null,bv=z+.3;for(const t of tahy(h.us,h.ruka)){const us=X.vloz(h.us,t[1],t[0],t[2]),r=h.ruka.filter(x=>x!=t[0]);let v=H(us,r);if(G.vylozil<1&&r.length)for(const u of tahy(us,r))v=Math.max(v,H(X.vloz(us,u[1],u[0],u[2]),r.filter(x=>x!=u[0]))-.4);if(v>bv){bv=v;b=t}}
-   if(!b)break;X.zahraj(G,...b);co.push(b[2]?'položil nocleh':`vyložil ${K.m(b[0]).nazev}`)}
-  const s=X.skore(G,pi);if(s.jde){const jeste=s.k.length<Math.min(6,PRAV.maxM)&&G.posledni==null&&h.ruka.some(id=>X.pozice(h.us,id,false).some(p=>{const q=X.skore(G,pi,X.vloz(h.us,p,id));return q.jde&&q.cel>s.cel+3}));if(!jeste){X.uzavri(G);co.push(`uzavřel úsek za ${s.cel} bodů`)}}
+  const vykladej=()=>{while(G.vylozil<2){const z=H(h.us,h.ruka);let b=null,bv=z+.3;for(const t of tahy(h.us,h.ruka)){const us=X.vloz(h.us,t[1],t[0],t[2]),r=h.ruka.filter(x=>x!=t[0]);let v=H(us,r);if(G.vylozil<1&&r.length)for(const u of tahy(us,r))v=Math.max(v,H(X.vloz(us,u[1],u[0],u[2]),r.filter(x=>x!=u[0]))-.4);if(v>bv){bv=v;b=t}}
+   if(!b)break;X.zahraj(G,...b);co.push(b[2]?'položil nocleh':`vyložil ${K.m(b[0]).nazev}`)}};vykladej();
+  const s=X.skore(G,pi);if(s.jde){const jeste=s.k.length<Math.min(6,PRAV.maxM)&&G.posledni==null&&h.ruka.some(id=>X.pozice(h.us,id,false).some(p=>{const q=X.skore(G,pi,X.vloz(h.us,p,id));return q.jde&&q.cel>s.cel+3}));if(!jeste){X.uzavri(G);co.push(`uzavřel úsek za ${s.cel} bodů`);if(G.posledni==null)vykladej()}}
   else if(!G.vylozil&&h.ceka>1&&h.us.length){X.vzdej(G);co.push('vzdal rozestavěný úsek')}
   while(h.ruka.length>LIMIT){const x=[...h.ruka].sort((a,b)=>(X.pozice(h.us,a,false).length?5:0)+K.m(a).body-(X.pozice(h.us,b,false).length?5:0)-K.m(b).body)[0];X.odhod(G,x)}
   const kolo=G.kolo;G.log.push(`${kolo}. kolo, ${h.jmeno}: ${co.join(', ')}.`);X.konecTahu(G)};
