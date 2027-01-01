@@ -1,16 +1,56 @@
 # Stezka Českem, karetní hra
 
-Prototyp karetní hry na motivy severní větve Stezky Českem. Hráči skládají z karet míst úseky trasy a plní zadání.
+Prototyp karetní hry o cestě po severu Česka, z Ašska až do Beskyd. Z karet míst skládáš úseky trasy, hlídáš síly, plánuješ noclehy a plníš zadání.
 
-Hratelný prototyp běží jako [artefakt Karty Stezka Českem](https://claude.ai/artifact/S9TwHAgNtRJzZZ3sAxKTo9) (soukromý). Bez ukládání úprav funguje i lokálně, stačí otevřít `index.html`.
+**[Zahrát si testovací verzi](https://bremondr.github.io/stezka-ceskem/)**, běží v prohlížeči i na mobilu, sám nebo proti automatům.
 
-## Soubory
+## Jak se hraje
 
-- `mista.js`: karty míst, pořadí řádků určuje číslo karty
-- `zadani.js`: výpočet sil a bodů, zadání a jejich podmínky
-- `hra.js`: pravidla partie a automatický soupeř, bez zobrazení
-- `karty.js`: vzhled karet
-- `app.js`, `hra-ui.js`, `index.html`: stránka
-- `testy/`: kontroly a simulace, například `node testy/simulace.js` (partie automatů pro každou podmínku výpravy) nebo `python3 testy/prohlizec.py`
+- V každém tahu si vezmeš 2 karty a až 2 vyložíš do svého úseku.
+- První dvě místa jsou start a cíl, další vkládáš mezi ně podle pořadí na trase.
+- Na den máš 8 sil. Místa i dlouhé přesuny něco stojí. Libovolnou kartu můžeš otočit a použít jako nocleh.
+- Za uzavřený úsek dostaneš body za místa, délku a splněná zadání. Nesplněná zadání na konci body berou.
+- Podmínka výpravy, třeba Prodloužený víkend nebo Těžký batoh, mění pravidla pro celou partii.
 
-Pravidla jsou v záložce Pravidla (`index.html`), i se zápisky z testů.
+Celá pravidla jsou v testovací verzi v záložce Pravidla.
+
+## Stav a zpětná vazba
+
+Hra se teprve testuje, pravidla i body se budou měnit. Na konci partie jde zkopírovat výsledek i s poznámkou. Pošli ho autorům nebo ho vlož do [Issues](https://github.com/bremondr/stezka-ceskem/issues).
+
+- **Nezávislý projekt.** Hra není nijak spojená s projektem Stezka Českem ani jím schválená.
+- **Neověřená data.** Výběr a pořadí míst, výšky, popisky i náročnost jsou z velké části odhad. K plánování skutečné cesty je nepoužívej.
+
+## Vývoj
+
+Zdrojový kód je čisté HTML, CSS a JavaScript bez závislostí.
+
+| Soubor | Co v něm je |
+|---|---|
+| `mista.js` | karty míst, pořadí řádků určuje číslo karty |
+| `zadani.js` | výpočet sil a bodů, zadání a podmínky výpravy |
+| `hra.js` | pravidla partie a automatický soupeř |
+| `karty.js` | vzhled karet |
+| `hra-ui.js` | ovládání partie |
+| `index.html`, `app.js` | vývojová stránka s úpravami karet, skládáním úseků a tiskem |
+| `vydani/` | šablona a skript testovací verze |
+| `docs/` | poslední vydaná testovací verze, ručně se neupravuje |
+| `testy/` | kontroly a simulace |
+
+### Vydání testovací verze
+
+Změny ve zdrojových souborech se hráčům samy neukážou. Nová testovací verze vznikne až tímto postupem:
+
+```sh
+node testy/rozbor.js && node testy/simulace.js   # kontrola pravidel a partie automatů
+node vydani/vydat.js 2                           # číslo nové verze
+python3 testy/vydani.py                          # dohraje partii ve vydané verzi
+git add docs && git commit -m "Testovací verze 2" && git tag test-2
+git push origin main test-2
+```
+
+GitHub Pages zveřejňují složku `docs/` z větve `main`.
+
+## Licence
+
+© 2027 autoři hry. **Všechna práva vyhrazena**, projekt není open source. Testovací verzi si můžeš zdarma zahrát, cokoli dalšího jen s písemným souhlasem. Podrobnosti jsou v souboru [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
-// Záložka Hrát: zobrazení partie nad pravidly z hra.js
+// Hrát: zobrazení partie nad pravidly z hra.js. STEZKA dodává app.js (artefakt), nebo samostatne.js (testovací verze)
 {
-const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL='stezka-hra-v2';
+const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL=S.klic||'stezka-hra-v2';
 const X=Hra({m:najdi,z:zad,mista:s=>MISTA.filter(m=>m.obl>=s&&m.obl<s+3&&ok(m)).map(m=>m.id),ukoly:s=>ZADANI.filter(z=>ok(z)&&z.obl.every(o=>o>=s&&o<s+3)).map(z=>z.id),vypravy:()=>VYPRAVY.filter(ok).map(z=>z.id)});
 let G=null,sel=null,zpet=[],vyb=[],nova=false,vzdat=false,zprava='',odLogu=0,bezi=false,ulozeno='';
 const uloz=()=>{try{localStorage.setItem(KL,JSON.stringify(G))}catch{}};
@@ -41,7 +41,7 @@ function kresli(){const hr=$('hrat');if(hr.hidden)return;
  $('h-vy2').hidden=!konec;if(konec){const r=G.hr.map(h=>({h,v:X.vysledek(h)})).sort((a,b)=>b.v.cel-a.v.cel),t=ja.st;
   $('h-ta').innerHTML='<tr><th></th><th>Místa</th><th>Délka</th><th>Zadání</th><th>Nesplněná</th><th>Celkem</th></tr>'+r.map(({h,v})=>`<tr><th>${h.jmeno}</th><td>${v.mista}</td><td>${v.del}</td><td>${v.zb}</td><td>${v.minus?'−'+v.minus:0}</td><td><b>${String(v.cel).replace('-','−')}</b></td></tr>`).join('');
   $('h-ti').textContent=(r.length>1?(r[0].h==ja?'Vyhráváš.':`Vyhrál ${r[0].h.jmeno}.`)+' ':'')+`Tvoje hra: ${cs(t.tahu,'tah','tahy','tahů')}, z toho ${t.bez} bez vyložení, ${cs(t.noci,'nocleh','noclehy','noclehů')}, odhozeno ${t.odhoz}, vzdané úseky ${t.vzdal}.`;
-  $('h-ul').disabled=!S.db()||ulozeno==G.id;$('h-us2').textContent=ulozeno==G.id?'Uloženo.':S.db()?'':'Ukládání tady není dostupné.'}
+  if(!S.poslat){$('h-ul').disabled=!S.db()||ulozeno==G.id;$('h-us2').textContent=ulozeno==G.id?'Uloženo.':S.db()?'':'Ukládání tady není dostupné.'}}
  }
 const po=()=>{uloz();kresli()},spi=ms=>new Promise(r=>setTimeout(r,ms));
 async function boti(){if(bezi)return;bezi=true;const g=G;while(G==g&&G.na>0&&G.faze!='konec'){po();await spi(700);if(G!=g)break;X.bot(G)}bezi=false;if(G!=g)return boti();if(G?.na>0&&G.faze!='konec')return boti();po()}
@@ -59,7 +59,8 @@ $('h-tl').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retu
  if(a=='nechat'){X.nechej(G,vyb);vyb=[];po()}else if(a=='balik')vezmi(-1);else if(a=='dzad'){X.vezmiZad(G);zprava='';po()}else if(a=='zpet'){G=JSON.parse(zpet.pop());sel=null;po()}
  else if(a=='uzavrit'){const s=X.uzavri(G);G.uzavreno=true;zpet=[];sel=null;zprava=`Úsek za ${s.cel} bodů: místa ${s.mista}, délka ${s.del}, zadání ${s.zb}.`+(G.posledni===0?G.hr.length>1?' Soupeři mají ještě jeden tah.':' Tím hra končí.':'');po()}
  else if(a=='vzdat'){if(!vzdat){vzdat=true;return kresli()}vzdat=false;X.vzdej(G);zprava='Úsek je pryč, můžeš začít nový.';po()}else if(a=='konec')konecTahu();else if(a=='znovu'){nova=true;kresli()}};
-$('h-ul').onclick=async()=>{const db=S.db();if(!db)return;$('h-ul').disabled=true;const g=G;try{await db.doc('partie/'+g.id).set(JSON.parse(JSON.stringify({kdy:new Date().toISOString(),oblasti:g.start+1,souperi:g.hr.length-1,verze:2,podminka:g.vyp?zad(g.vyp).nazev:'',cil:g.cil,nocleh:g.noc,kol:g.kolo,poznamka:$('h-po').value,hraci:g.hr.map(h=>({jmeno:h.jmeno,...X.vysledek(h),...h.st,useky:h.hotove}))})));ulozeno=g.id;kresli()}catch{$('h-us2').textContent='Uložení se nepovedlo, zkus to znovu.';$('h-ul').disabled=false}};
+const zaznam=g=>({kdy:new Date().toISOString(),oblasti:g.start+1,souperi:g.hr.length-1,verze:2,podminka:g.vyp?zad(g.vyp).nazev:'',cil:g.cil,nocleh:g.noc,kol:g.kolo,poznamka:$('h-po').value,hraci:g.hr.map(h=>({jmeno:h.jmeno,...X.vysledek(h),...h.st,nesplneno:h.zad.length,useky:h.hotove}))});
+$('h-ul').onclick=async()=>{if(S.poslat)return S.poslat(zaznam(G),$('h-us2'));const db=S.db();if(!db)return;$('h-ul').disabled=true;const g=G;try{await db.doc('partie/'+g.id).set(JSON.parse(JSON.stringify(zaznam(g))));ulozeno=g.id;kresli()}catch{$('h-us2').textContent='Uložení se nepovedlo, zkus to znovu.';$('h-ul').disabled=false}};
 let puv=null;try{puv=JSON.parse(localStorage.getItem(KL))}catch{}
 self.HRAT={ukaz(){if(!G&&platna(puv))G=puv;puv=null;kresli();if(G&&G.na>0&&G.faze!='konec')boti()},stav:()=>G,nacti(g){if(platna(g))G=g}};
 }
