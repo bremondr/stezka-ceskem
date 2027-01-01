@@ -39,15 +39,16 @@ Zdrojový kód je čisté HTML, CSS a JavaScript bez závislostí.
 
 ### Vydání testovací verze
 
-Změny ve zdrojových souborech se hráčům samy neukážou. Nová testovací verze vznikne až tímto postupem:
+Změny ve zdrojových souborech se hráčům samy neukážou. Nová testovací verze vznikne až tímto postupem a **každá má záznam v [Releases](https://github.com/bremondr/stezka-ceskem/releases)**. Nejdřív popiš změny v `vydani/zmeny/<číslo>.md`, pak:
 
 ```sh
 node testy/rozbor.js && node testy/simulace.js   # kontrola pravidel a partie automatů
 node vydani/vydat.js 2                           # číslo nové verze
 python3 testy/vydani.py                          # dohraje partii ve vydané verzi
-git add docs && git commit -m "Testovací verze 2" && git tag test-2
-git push origin main test-2
+git add docs vydani/zmeny && git commit -m "Testovací verze 2" && git push
 ```
+
+Nakonec otevři odkaz, který vypsal `vydat.js`, a klepni na **Publish release**. Tím vznikne i značka `test-2`.
 
 GitHub Pages zveřejňují složku `docs/` z větve `main`.
 

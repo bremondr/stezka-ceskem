@@ -2,6 +2,7 @@
 // Použití: node vydani/vydat.js <verze>, například node vydani/vydat.js 1
 const fs=require('fs'),path=require('path'),koren=path.join(__dirname,'..'),cti=f=>fs.readFileSync(path.join(koren,f),'utf8');
 const verze=process.argv[2];if(!/^\d+(\.\d+)*$/.test(verze||'')){console.error('Zadej verzi: node vydani/vydat.js 2');process.exit(1)}
+const zmeny=`vydani/zmeny/${verze}.md`;if(!fs.existsSync(path.join(koren,zmeny))){console.error(`Nejdřív popiš změny v ${zmeny}, budou v záznamu na GitHubu.`);process.exit(1)}
 const h=cti('index.html');
 const jeden=(re,co)=>{const m=[...h.matchAll(re)];if(m.length!=1)throw Error(`${co}: v index.html nalezeno ${m.length}×, čekám 1×`);return m[0][0]};
 const styl=(z,co)=>jeden(new RegExp(`<style[^>]*>(?:(?!</style>)[\\s\\S])*?${z}(?:(?!</style>)[\\s\\S])*</style>`,'g'),co);
@@ -16,3 +17,4 @@ const d=new Date(),vloz={STYLY:styly,HRAT:hrat,PRAVIDLA:pravidla,SKRIPTY:skripty
 const out=cti('vydani/sablona.html').replace(/\{\{(\w+)\}\}/g,(_,k)=>{if(!(k in vloz))throw Error('neznámá značka '+k);return vloz[k]});
 fs.mkdirSync(path.join(koren,'docs'),{recursive:true});fs.writeFileSync(path.join(koren,'docs/index.html'),out);fs.writeFileSync(path.join(koren,'docs/.nojekyll'),'');
 console.log(`docs/index.html, verze ${verze}, ${Math.round(out.length/1024)} kB`);
+console.log('\nPo nahrání na GitHub založ záznam v Releases (předvyplněný formulář):\nhttps://github.com/bremondr/stezka-ceskem/releases/new?'+new URLSearchParams({tag:'test-'+verze,target:'main',title:'Testovací verze '+verze,prerelease:'1',body:cti(zmeny)}));
