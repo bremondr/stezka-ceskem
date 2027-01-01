@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stezka Českem, karetní hra</title>
+<meta name="description" content="Testovací verze karetní hry, ve které skládáš úseky dálkové trasy po severu Česka.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' fill='%23f7cb2d'/%3E%3Cpath d='M2 26 12 8l6 9 3-4 7 13z' fill='%23c21a27'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181a);--ink:light-dark(#1b1d1f,#f1efe8);--mut:light-dark(#5a5f63,#b3b6b4);--pan:light-dark(#f0f0ec,#22272a);--lin:light-dark(#c9cac5,#454c50);--red:light-dark(#c21a27,#ff7a78);--zl:#f7cb2d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0}
+h2{font-size:30px;font-weight:700}h3{font-size:20px;font-weight:700}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,select,input,textarea{font:inherit;color:inherit}
+.b,select,input,textarea{min-height:44px;border:1.5px solid var(--lin);background:var(--bg);border-radius:6px;padding:8px 14px}
+.b{cursor:pointer;font-weight:600}.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.hl{background:#c21a27;border-color:#c21a27;color:#fff}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mut{color:var(--mut)}section{padding-block:24px 56px}[hidden]{display:none!important}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+@media(min-width:900px){.g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="kcss">
+.k{container-type:inline-size;aspect-ratio:63/88;position:relative;color:#1b1d1f;font-family:Barlow,"Segoe UI",sans-serif;text-align:left}
+.k>div{position:absolute;inset:0;background:#fff;border-radius:4.5cqw;overflow:hidden;box-shadow:0 0 0 1px #0003;display:flex;flex-direction:column}
+.k svg.a{display:block;width:100%;height:auto;flex:none}
+.k .c{position:absolute;left:0;top:4cqw;background:#fff;font:800 13cqw/1 "Barlow Semi Condensed",sans-serif;padding:1.5cqw 7cqw 1.5cqw 4cqw;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 50%,calc(100% - 5cqw) 100%,0 100%)}
+.k .bd{position:absolute;right:4cqw;top:4cqw;width:17cqw;height:17cqw;border-radius:50%;background:#f7cb2d;font:800 11cqw/17cqw "Barlow Semi Condensed",sans-serif;text-align:center}
+.k .t{padding:3cqw 5cqw 0;flex:1;display:flex;flex-direction:column}
+.k .n{font:700 9.6cqw/1.02 "Barlow Semi Condensed",sans-serif;text-wrap:balance;overflow-wrap:break-word}
+.k .p{font-size:6.3cqw;line-height:1.15;margin-top:2cqw;color:#474c50}
+.k .f{margin-top:auto;display:flex;justify-content:space-between;align-items:end;font-size:6.6cqw;font-weight:700;padding-bottom:3cqw}
+.k .f svg{width:36cqw;height:7cqw}
+.k .o{color:#fff;font-size:5.6cqw;font-weight:600;padding:1.5cqw 5cqw 2.4cqw;line-height:1.15}
+.k .o i{display:block;height:2cqw;margin-bottom:1.4cqw;background:#ffffff55;border-radius:1cqw;position:relative}
+.k .o i::after{content:"";position:absolute;left:var(--x);top:-.8cqw;width:3.6cqw;height:3.6cqw;margin-left:-1.8cqw;border-radius:50%;background:#fff}
+.k.z>div{justify-content:space-between;color:#fff;padding:7cqw}
+.k.z .h{font-size:6.6cqw;font-weight:600}.k.z .n{font-size:11.4cqw}.k.z .p{color:inherit;font-size:8.4cqw;line-height:1.2;font-weight:500}
+.k.z .bd{position:static;color:#1b1d1f;width:24cqw;height:24cqw;line-height:24cqw;font-size:15cqw}
+.k.z.s>div{background:#fff!important;color:#1b1d1f;border:4cqw solid #c21a27;padding:6cqw}
+.k.nb .n{position:absolute;left:0;right:0;bottom:7cqw;text-align:center;color:#fff;font-size:13cqw}
+</style>
+<style>
+#us,#ruka{display:flex;overflow-x:auto;gap:6px;padding:14px;align-items:center}
+#us{background:var(--pan);border-radius:8px;min-height:192px;margin-block:12px}
+#us .kb{flex:0 0 118px}#us .mez{flex:none;width:66px;min-height:84px;padding:4px;font-size:13px;line-height:1.2;text-align:center}
+#us .mez[aria-pressed=true]{background:#22305c;color:#fff;border-color:#22305c}
+#ruka{gap:12px;padding:8px 4px 14px}#ruka .kb{flex:0 0 132px}#ruka .kb.in{outline:4px solid #c21a27}
+.zle{color:var(--red)}#z-stav{font-weight:600;margin:0}
+.dv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;margin-top:22px}@media(max-width:760px){.dv{grid-template-columns:minmax(0,1fr)}}
+#uc{width:100%;border-collapse:collapse;margin-top:10px}#uc td{padding:6px 0;border-bottom:1px solid var(--lin);vertical-align:top}#uc td+td{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+#uc .sk td{font-weight:700;padding-top:14px}#uc .so td{border:0;font:700 26px/1.2 "Barlow Semi Condensed",sans-serif;padding-top:12px}#uc .ne{opacity:.6}
+.uz{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:12px}
+.uz li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;background:var(--pan);border-radius:8px;padding:12px;outline:3px solid transparent}.uz li.ok{outline-color:#f0b400}
+.uz ul{list-style:none;padding:0;margin:6px 0}.uz ul li{all:unset;display:block;padding:4px 0}
+.uz .pr{display:flex;justify-content:space-between;gap:10px}.uz .ba{height:6px;border-radius:3px;background:var(--lin);overflow:hidden;margin-top:3px}.uz .ba i{display:block;height:100%;background:#c21a27}.uz .pl .ba i{background:#2f7d5b}
+.uz small{font-size:14px}.uz .b{font-size:15px;margin-top:4px}
+#ho{padding-left:22px}#ho li{margin-block:8px}
+</style>
+<style>
+body.hraje #hr,body.hraje #podt{display:none}body.hraje h1{font-size:28px}body.hraje header .w{padding-block:12px}
+#h-ba{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:2px solid var(--ink)}#h-ba h2{font-size:24px;margin:6px 0 10px}
+#h-kr{list-style:none;display:flex;gap:6px;margin:0;padding:0;font-size:14px;font-weight:600}#h-kr li{flex:1;padding:5px 8px;background:var(--pan);border-radius:4px;white-space:nowrap}#h-kr li[aria-current]{background:#f7cb2d;color:#1b1d1f}
+.b.zl{background:#f7cb2d;border-color:#f7cb2d;color:#1b1d1f}#h-zp{margin:10px 0 0;font-weight:600}
+#h-hr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}#h-hr div{background:var(--pan);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;outline:3px solid transparent}#h-hr .na{outline-color:#f7cb2d}#h-hr span:last-child{grid-column:1/-1;font-size:14px}#h-hr .bo{font-weight:700}
+.pd{border:3px solid #c21a27;border-radius:6px;padding:8px 12px;margin:12px 0}.pd:empty{display:none}#h-lg{padding-left:20px;margin:12px 0}#hrat h3{margin-top:24px}
+.ru{display:flex;overflow-x:auto;gap:12px;padding:8px 4px 12px;align-items:center}.ru .kb{flex:0 0 128px}.ru .kb:disabled{cursor:default}.ru .kb.in{outline:4px solid #c21a27}.ru .kb.jde:hover,.ru .kb.pryc:hover{outline:3px solid #f0b400}.ru .kb.pryc{outline:2px dashed #c21a27}
+.us{background:var(--pan);border-radius:8px;padding:14px;gap:8px;min-height:190px;margin-top:8px}.uk{flex:0 0 116px}.sl{flex:none;display:grid;gap:8px}.slot{width:108px;padding:8px 6px;font-size:14px;line-height:1.2;border:2px dashed #c21a27}.slot small{display:block;font-weight:400;font-size:13px;margin-top:3px}.slot.nn{border-color:#22305c;background:#22305c;color:#fff}.slot.nn .zle{color:#ffb3b1}
+#h-na .kb{flex:1 0 98px;max-width:140px}.uz .pr b{white-space:nowrap}
+.uz.dva{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+#h-nas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-block:18px}#h-nas label{font-weight:600}#h-nas select{display:block;width:100%;margin-top:4px;font-weight:400}
+#h-ta{border-collapse:collapse;width:100%;max-width:640px}#h-ta td,#h-ta th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--lin);font-size:15px}#h-ta th:first-child{text-align:left}#h-po{display:block;width:100%;max-width:640px;margin:6px 0 10px;font-weight:400}
+</style>
+<style>#pravidla ol,#pravidla ul{padding-left:22px;max-width:68ch}#pravidla li{margin-block:6px}#pravidla h3{margin-top:26px}#pravidla table{border-collapse:collapse;margin-top:8px}#pravidla td,#pravidla th{border-bottom:1px solid var(--lin);padding:6px 14px 6px 0;text-align:left}</style>
+<style>
+header{background:var(--zl);color:#1b1d1f}header .w{padding-block:12px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}h1{font-size:28px;font-weight:800}
+nav{background:#1b1d1f}nav .w{display:flex}nav a{min-height:50px;padding:12px 16px 0;border-bottom:4px solid transparent;color:#fff;font-weight:600;text-decoration:none}nav a[aria-current=true]{border-color:var(--zl)}
+footer{background:var(--pan);padding-block:20px;font-size:14px}footer p{margin:0;max-width:80ch}footer a{color:inherit}#vystup{display:block;width:100%;max-width:640px;margin-top:10px}
+</style></head><body>
+<header><div class="w"><h1>Stezka Českem, karetní hra</h1><span>testovací verze 1 (1. 1. 2027)</span></div></header>
+<nav><div class="w"><a href="#hrat">Hrát</a><a href="#pravidla">Pravidla</a></div></nav>
+<main class="w">
+<section id="hrat" hidden><div id="h-nas"><h2>Zahraj si partii</h2><p class="mut">Plná hra podle pracovních pravidel. Soupeře hraje jednoduchý automat, bere ze stejné nabídky.</p><div><label>Oblasti<select id="h-ob"></select></label><label>Soupeři<select id="h-bo"><option value="0">Sám</option><option value="1" selected>Jeden</option><option value="2">Dva</option></select></label><label>Podmínka výpravy<select id="h-ci"></select></label><label>Nocleh<select id="h-no"><option value="cely">Ruší celý přesun</option><option value="cast">Odpustí 1 sílu z přesunu</option></select></label></div><span class="r"><button class="b hl" id="h-st">Začít hru</button><button class="b" id="h-zpet">Zpět do rozehrané</button></span></div>
+<div id="h-hra" hidden><div id="h-ba"><ol id="h-kr"></ol><h2 id="h-vy" role="status"></h2><div class="r" id="h-tl"></div><p id="h-zp"></p></div>
+<p id="h-pd" class="pd"></p>
+<div id="h-vy2" hidden><h3>Výsledek</h3><table id="h-ta"></table><p id="h-ti"></p><label for="h-po" style="font-weight:600">Jak se to hrálo?</label><textarea id="h-po" rows="3" maxlength="2000" placeholder="Co bavilo, co drhlo, kde ses nudil"></textarea><button class="b" id="h-ul">Zkopírovat výsledek</button> <span id="h-us2" class="mut" role="status"></span><textarea id="vystup" rows="6" readonly hidden aria-label="Výsledek k odeslání"></textarea></div>
+<ul id="h-lg"></ul><div class="ru" id="h-vo"></div>
+<div id="h-de"><h3>Nabídka a balíček</h3><div class="ru" id="h-na"></div><h3>Tvůj úsek</h3><div class="ru us" id="h-us"></div><p id="h-si" style="margin:8px 0 0;font-weight:600"></p><p id="h-ne" class="zle" role="status" style="margin:4px 0 0"></p><h3 id="h-rt"></h3><div class="ru" id="h-ru"></div><h3>Zadání</h3><ul class="uz dva" id="h-uk"></ul></div>
+<div id="h-hr"></div><p id="h-ko" class="mut"></p><div id="h-so"></div><div id="h-vh"><h3>Tvoje uzavřené úseky</h3><ol id="h-ho"></ol></div><button class="b" id="h-nn" style="margin-top:20px">Začít jinou hru</button></div></section>
+<section id="pravidla" hidden><h2>Pravidla</h2><p class="mut">Upraveno po prvním testu s lidmi, tahle verze ještě hraná nebyla.</p>
+<h3>Příprava</h3><ul><li>Vyberte 3 sousední oblasti a zamíchejte jen jejich místa (podle oblastí 63 až 76 karet). Celá sada najednou je moc řídká, čísla by na sebe skoro nenavazovala.</li><li>Ze zadání vezměte ta, která patří k vybraným oblastem, a všechna obecná.</li><li>Každý dostane 6 karet míst a 3 individuální zadání, nechá si aspoň 2.</li><li>Odkryjte 5 míst jako nabídku.</li><li>Otočte jednu podmínku výpravy. Platí pro všechny celou hru a má přednost před ostatními pravidly.</li></ul>
+<h3>Tah</h3><ol><li>Vezmi 2 karty z nabídky nebo z balíčku. Vzatá karta z nabídky se hned doplní. Místo karet si můžeš dobrat 2 individuální zadání a nechat si z nich obě, jedno, nebo žádné.</li><li>Vylož až 2 karty do svého úseku, každou jako místo, nebo jako nocleh.</li><li>Můžeš úsek uzavřít a obodovat. Další začneš až v příštím tahu.</li><li>Na konci tahu máš v ruce nejvýš 6 karet, ostatní odhoď.</li></ol>
+<h3>Úsek</h3><ul><li>První dvě karty jsou start a cíl. Další vkládáš mezi ně podle čísla. Vyložené karty už nejde vzít zpět.</li><li>Síly smíš při skládání překročit, ale úsek pak nejde uzavřít.</li><li>Když nevidíš cestu dál, můžeš před vykládáním celý úsek zahodit bez bodů.</li><li>Uzavřít jde úsek aspoň ze 4 míst.</li><li>Na jeden den máš 8 sil. Každé místo stojí svou náročnost.</li><li>Přesun mezi sousedními místy stojí 1 sílu za každých celých 10 čísel rozdílu.</li><li>Nocleh je libovolná karta položená rubem nahoru mezi dvě místa, nikdy dva noclehy vedle sebe. Začíná nový den a přesun přes něj nic nestojí.</li></ul>
+<h3>Body za uzavřený úsek</h3><table><tr><th>Míst</th><td>5+</td><td>7+</td><td>9+</td></tr><tr><th>Bodů</th><td>3</td><td>5</td><td>10</td></tr></table><ul><li>K tomu body ze žlutých koleček míst v úseku, 1 až 3. Obyčejná místa kolečko nemají a body nedávají.</li><li>A splněná zadání, která při uzavření ukážeš.</li></ul>
+<h3>Konec</h3><ul><li>Podmínka výpravy říká, do kolika úseků se hraje. Bez ní do 4.</li><li>Jakmile někdo uzavře poslední úsek, každý další hráč má ještě jeden tah.</li><li>Nesplněná individuální zadání odečtou své body.</li></ul></section>
+</main>
+<footer><div class="w"><p>Nezávislý prototyp, který není nijak spojený s projektem Stezka Českem ani jím schválený. Údaje na kartách nejsou ověřené, k plánování cesty je nepoužívej. © 2027 autoři hry, všechna práva vyhrazena. <a href="https://github.com/bremondr/stezka-ceskem">Zdrojový kód a podmínky</a></p></div></footer>
+<script>const VERZE="1";</script>
+<script>
+// Místa severní větve v pořadí ze západu na východ. Pořadí v souboru = číslo karty.
+// název | typ (v vrchol, s skály, w voda, p památka, o obec, c chata) | náročnost 1–5 | body 0–3 | výška vrcholu | + = odbočka z hlavní trasy (odhad) | popisek
+const OBLASTI=[
+["Ašsko a západní Krušnohoří","Krásná – Klínovec",110],
+["Krušné hory","Krušné hory",162],
+["Švýcarsko a Lužické hory","České Švýcarsko – Lužické hory",107],
+["Jizerky a Krkonoše","Jizerské hory – Krkonoše",107],
+["Adršpach a Broumovsko","Adršpach – Broumovsko",98],
+["Orlické hory","Orlické hory",92],
+["Jeseníky","Jeseníky",142],
+["Podbeskydí","Podbeskydí",58],
+["Beskydy","Beskydy",105]];
+const MISTA_TXT=[`
+Nejzápadnější bod ČR|p|1|2|||Tady to celé začíná
+Krásná|o|1|0|||První vesnice na cestě
+Háj u Aše|v|2|0|758|+|Kamenná rozhledna nad Aší
+Trojmezí u Hranic|p|2|1||+|Čechy, Bavorsko, Sasko
+Hrad Vildštejn|p|2|1||+|Románský hrad ve Skalné
+Luby|o|1|0|||Město houslařů
+Vysoký kámen|s|3|2|773||Skalní hradba nad lesy
+Kraslice|o|2|0|||Hudební nástroje a krajka
+Olověný vrch|v|3|1|802||Rozhledna nad Bublavou
+Bublava|o|2|0|||Začátek krušnohorského hřebene
+Špičák u Kraslic|v|4|1|991|+|Strmý kopec nad Stříbrnou
+Přebuz|o|2|0|||Bývalé hornické město
+Důl Rolava|p|2|2|||Ruiny cínového dolu
+Velké jeřábí jezero|w|3|2||+|Rašeliniště na náhorní plošině
+Horní Blatná|o|1|0|||Renesanční hornické město
+Vlčí jámy|s|3|2|||Propadlé doly, led i v létě
+Blatenský vrch|v|3|1|1043||Rozhledna nad Blatnou
+Blatenský vodní příkop|w|1|1|||Umělý kanál pro doly
+Plešivec|v|4|1|1028|+|Vrchol s rozhlednou a hotelem
+Božídarský Špičák|v|3|2|1115||Čedičový kužel nad pláněmi
+Božídarské rašeliniště|w|1|1|||Povalový chodník mezi klečí
+Boží Dar|o|1|1|||Nejvýše položené město
+Jáchymov|o|3|1||+|Stříbro, tolar a radon
+Klínovec|v|4|3|1244||Nejvyšší hora Krušných hor`,`
+Meluzína|v|3|1|1097||Skalnatý vrchol se jménem větru
+Mědník|v|2|2|910||Kaple a staré štoly
+Vodní nádrž Přísečnice|w|2|1|||Pod hladinou zmizelé město
+Jelení hora|v|3|1|994||Kužel nad přehradou
+Hora Svatého Šebestiána|o|1|0|||Zastávka na staré cestě
+Novodomské rašeliniště|w|2|2|||Rozlehlá náhorní rašeliniště
+Bezručovo údolí|w|3|1||+|Údolí Chomutovky
+Hora Svaté Kateřiny|o|2|0||+|Město s rozhlednou
+Medvědí skála|s|3|1|924||Skála s výhledem
+Zámek Jezeří|p|4|2||+|Zámek nad hnědouhelnou pánví
+Český Jiřetín|o|1|0|||Údolí Flájského potoka
+Flájský plavební kanál|w|2|1|||Kudy se plavilo dříví
+Vodní nádrž Fláje|w|2|2|||Zděná pilířová hráz
+Puklá skála|s|3|1||+|Vyhlídka nad lesy
+Loučná|v|4|2|956||Nejvyšší bod východní části hor
+Klášter Osek|p|3|2||+|Cisterciácké opatství
+Vrch tří pánů|v|3|1|874||Hranice tří panství
+Bouřňák|v|3|1|869||Vrchol s chatou a výhledem
+Cínovec|o|1|0|||Cín na hřebeni
+Komáří vížka|v|2|2|808||Kaplička a stará lanovka
+Nakléřovský průsmyk|p|2|1|||Cesta vojsk z roku 1813
+Tiské stěny|s|2|3|||Skalní město
+Děčínský Sněžník|v|3|3|723||Stolová hora s rozhlednou
+Dolní Žleb|o|2|0|||Přívoz přes Labe`,`
+Děčínský zámek|p|2|1||+|Zámek na skále nad Labem
+Hřensko|o|1|0|||Nejníže položená obec
+Soutěsky Kamenice|w|2|3|||Kaňon s plavbou na lodičkách
+Pravčická brána|s|3|3|||Největší pískovcový most Evropy
+Malá Pravčická brána|s|3|1|||Menší sestra slavné brány
+Šaunštejn|p|3|2|||Skalní hrad se žebříky
+Dolský mlýn|p|2|2||+|Ruina mlýna na Kamenici
+Jetřichovice|o|1|0|||Brána k vyhlídkám
+Mariina vyhlídka|s|2|2|||Altán na skále
+Vilemínina stěna|s|3|1|||Druhá z jetřichovických vyhlídek
+Rudolfův kámen|s|3|2|||Skalní vyhlídka se žebříky
+Pavlínino údolí|w|1|1|||Klidné údolí Chřibské Kamenice
+Studenec|v|4|2|736||Litinová rozhledna
+Zlatý vrch|s|2|2|||Čedičové varhany
+Panská skála|s|2|3||+|Slavné kamenné varhany
+Jedlová|v|4|2|774||Kamenná rozhledna a chata
+Tolštejn|p|3|2|||Zřícenina s výhledem
+Jiřetín pod Jedlovou|o|1|0|||Hornické městečko
+Luž|v|4|2|793||Nejvyšší hora Lužických hor
+Hvozd|v|3|1|750||Dvojvrchol na hranici
+Popova skála|s|3|2|565||Kamenná vyhlídka se zábradlím
+Bílé kameny|s|1|2|||Bělostné skály u Jítravy
+Hrad Grabštejn|p|2|2|||Hrad s malovanou kaplí
+Hrádek nad Nisou|o|1|0|||Město u trojzemí`,`
+Ještěd|v|4|3|1012|+|Hora s vysílačem a hotelem
+Hejnice|p|1|2||+|Poutní bazilika pod horami
+Ořešník|s|4|2|800||Skála s křížem nad Hejnicemi
+Vodopády Štolpichu|w|3|2|||Divoký potok v severních svazích
+Frýdlantské cimbuří|s|4|2|||Hradba nad roklí Štolpichu
+Paličník|s|4|2|944||Skalní vyhlídka s křížem
+Čihadla|w|2|1|||Rašeliniště s jezírky
+Smědava|c|1|0|||Křižovatka jizerských cest
+Jizera|v|3|2|1122||Vrchol se skalními bloky
+Smrk v Jizerkách|v|4|2|1124||Nejvyšší hora české části Jizerek
+Protržená přehrada|p|2|2||+|Zbytky hráze z roku 1916
+Jizerka|o|1|2|||Osada na horské louce
+Bukovec u Jizerky|v|3|1|1005||Čedičový kužel nad osadou
+Harrachov|o|1|0|||Sklárna a můstky
+Mumlavský vodopád|w|1|3|||Kaskáda s čertovými oky
+Vosecká bouda|c|3|1|||Bouda na západním hřebeni
+Tvarožník|s|3|1|1320||Skály jako bochníky
+Pramen Labe|w|3|3|||Symbolická studánka
+Pančavský vodopád|w|3|2||+|Nejvyšší vodopád v Česku
+Labská bouda|c|2|0|||Velká bouda nad Labským dolem
+Vysoké kolo|v|4|2|1509||Nejvyšší vrchol západních Krkonoš
+Mužské kameny|s|3|1|||Skály na Cestě přátelství
+Špindlerova bouda|c|2|0|||Bouda v hraničním sedle
+Kozí hřbety|v|5|2|1422|+|Ostrý hřeben nad Dlouhým dolem
+Luční bouda|c|2|2|||Bouda na horské pláni
+Úpské rašeliniště|w|2|2|||Kus severské tundry
+Obří důl|s|4|2||+|Ledovcové údolí
+Sněžka|v|5|3|1603||Nejvyšší hora Česka`,`
+Bouda Jelenka|c|2|0|||Zastávka pod Svorovou horou
+Pomezní Boudy|o|1|0|||Osada v hraničním sedle
+Rýchorská bouda|c|3|1|||Bouda u Dvorského lesa
+Žacléř|o|2|0|||Zámek a hornická tradice
+Tvrz Stachelberg|p|2|2||+|Nedostavěná dělostřelecká tvrz
+Trutnov|o|1|0||+|Město draka
+Adršpašské skály|s|2|3|||Nejznámější skalní město
+Jezírko Pískovna|w|1|2|||Zelená voda mezi skalami
+Teplické skály|s|3|3|||Sousední skalní město
+Hrad Střmen|p|4|2|||Skalní hrad se schodišti
+Hrad Skály|p|3|1||+|Ruina nad rybníčkem
+Ruprechtický Špičák|v|4|2|880||Rozhledna v Javořích horách
+Broumovský klášter|p|1|3||+|Benediktinské opatství
+Ostaš|s|3|2|700|+|Stolová hora s bludištěm
+Hvězda|p|3|3|||Barokní kaple na hraně stěn
+Kovářova rokle|s|3|2|||Skalní rokle v Broumovských stěnách
+Koruna|s|3|2|769||Vyhlídka z hrany stěn
+Božanovský Špičák|v|4|2|773||Nejvyšší bod Broumovských stěn
+Machov|o|1|0|||Ves pod Borem
+Náchodský zámek|p|2|2||+|Zámek nad městem`,`
+Pevnost Dobrošov|p|3|2|||Nedokončená tvrz nad Náchodem
+Údolí Peklo|w|2|2||+|Metuje a Jurkovičova chata
+Nové Město nad Metují|p|2|2||+|Renesanční náměstí a zámek
+Vrchmezí|v|3|1|1084||Vrchol na hranici s Polskem
+Masarykova chata|c|1|2|||Roubená chata na Šerlichu
+Šerlich|v|2|1|1027||Vrchol nad sedlem
+Deštné v Orlických horách|o|2|0||+|Horské středisko
+Velká Deštná|v|3|3|1116||Nejvyšší hora s rozhlednou
+Kunštátská kaple|p|2|1|||Kaple na hřebenovce
+Říčky v Orlických horách|o|2|0||+|Obec v údolí
+Anenský vrch|v|2|1|991||Rozhledna u hřebenovky
+Neratov|p|3|3||+|Kostel s prosklenou střechou
+Tvrz Hanička|p|2|2|||Podzemní pevnost
+Zemská brána|w|2|2|||Průlom Divoké Orlice
+Mladkov|o|1|0|||Mezi Orlickem a Bukovohořím
+Tvrz Bouda|p|3|2|||Dělostřelecká tvrz v lesích
+Suchý vrch|v|3|2|995||Rozhledna u vodárny
+Kramářova chata|c|2|0|||Pod rozhlednou na Suchém vrchu`,`
+Králíky|o|1|0|||Město pod třemi pohořími
+Hora Matky Boží|p|2|2||+|Poutní klášter nad Králíky
+Tvrz Hůrka|p|2|1|||Pevnost na okraji města
+Dolní Morava|o|2|0|||Obec pod Sněžníkem
+Tvarožné díry|s|3|1|||Jeskyně v údolí Moravy
+Pramen Moravy|w|4|2|||Studánka pod vrcholem
+Králický Sněžník|v|5|3|1424||Rozvodí tří moří
+Socha slůněte|p|4|2|||Kamenný slon pod vrcholem
+Chata Paprsek|c|2|0|||Chata v Rychlebských horách
+Ramzová|o|1|0|||Sedlo mezi horami
+Obří skály|s|3|2|1082||Rulová hradba nad sedlem
+Šerák|v|4|1|1351||Hora s horní stanicí lanovky
+Chata Jiřího na Šeráku|c|2|1|||Horská chata s výhledem
+Keprník|v|4|2|1423||Vrchol s vytlačenými skalkami
+Vozka|s|4|2|1377|+|Skála jako vůz s koňmi
+Lázně Jeseník|p|2|2||+|Priessnitzovy prameny
+Švýcárna|c|2|1|||Chata na hřebeni pod Pradědem
+Praděd|v|5|3|1491||Nejvyšší hora Moravy
+Barborka|c|1|0|||Chata pod Pradědem
+Petrovy kameny|s|3|2|1446||Skalka opředená čarodějnicemi
+Vodopády Bílé Opavy|w|4|3||+|Stupně, lávky a žebříky
+Karlova Studánka|o|2|1||+|Dřevěné lázně
+Jelení studánka|c|3|2|||Kamenná útulna na hřebeni
+Ztracené kameny|s|3|1|||Kamenné moře na hřebeni
+Skřítek|w|1|1|||Rašeliniště v sedle
+Hrad Sovinec|p|3|3||+|Hrad v Nízkém Jeseníku
+Velký Roudný|v|2|1|780|+|Vyhaslá sopka
+Slezská Harta|w|2|1|||Mladá velká přehrada
+Budišov nad Budišovkou|o|1|0|||Město břidlice`,`
+Vodní nádrž Kružberk|w|2|1||+|Přehrada pod skálou horolezců
+Vítkov|o|1|0|||Město nad Moravicí
+Pramen Odry|w|3|2||+|Dřevěný altán v lesích
+Flascharův důl|p|2|1||+|Břidlicový důl u Oder
+Odry|o|1|0|||Město na stejnojmenné řece
+Fulnek|p|2|1|||Město Komenského
+Lužní lesy Poodří|w|1|2||+|Meandry a rybníky
+Zámek v Bartošovicích|p|1|1||+|Zámek na kraji Poodří
+Starý Jičín|p|3|2||+|Zřícenina nad Moravskou bránou
+Nový Jičín|o|1|1|||Klobouky a podloubí
+Svinec|v|2|0|547||Kopec nad Novým Jičínem
+Štramberská Trúba|p|2|3|||Hradní věž nad roubenkami
+Jeskyně Šipka|s|1|2|||Nález neandertálce
+Bílá hora|v|2|1|557||Rozhledna nad Štramberkem
+Kopřivnice|o|1|0|||Město Tatry
+Hrad Hukvaldy|p|2|2||+|Hrad a Janáčkova liška`,`
+Velký Javorník|v|3|2|918||Rozhledna nad Frenštátem
+Frenštát pod Radhoštěm|o|1|0||+|Brána do Beskyd
+Valašské muzeum v Rožnově|p|2|2||+|Skanzen pod Radhoštěm
+Radhošť|v|4|3|1129||Kaple a socha na vrcholu
+Socha Radegasta|p|2|2|||Pohanský bůh na hřebeni
+Pustevny|c|1|3|||Jurkovičovy stavby na sedle
+Čertův mlýn|s|4|1|1206||Skály pod vrcholem
+Smrk v Beskydech|v|5|2|1276||Prudké stoupání
+Ostravice|o|1|0|||Údolí mezi dvěma velikány
+Přehrada Šance|w|2|1||+|Nádrž na Ostravici
+Vodopády Satiny|w|3|2||+|Potok na úbočí Lysé hory
+Lysá hora|v|5|3|1323||Nejvyšší hora Beskyd
+Ivančena|p|3|2|||Skautská mohyla
+Morávka|w|2|0|||Přehrada v horském údolí
+Kostelík na Prašivé|p|3|2||+|Dřevěný kostel svatého Antonína
+Javorový|v|4|2|1031|+|Vyhlídka nad Třincem
+Velký Polom|v|3|1|1067||Prales na hranici
+Kamenná chata|c|2|0|||Chata pod Velkým Polomem
+Kozubová|v|3|2|981|+|Kaple s rozhlednou
+Mosty u Jablunkova|o|1|0|||Sedlo do Slezska
+Jablunkovské šance|p|2|1|||Staré pohraniční opevnění
+Girová|v|3|1|840||Poslední vrchol cesty
+Čertovy mlýny|s|2|1|||Skalky pod Girovou
+Hrčava|o|2|1|||Goralská ves
+Trojmezí u Hrčavy|p|1|2|||Česko, Slovensko, Polsko
+Bukovec|o|1|0|||Poslední vesnice
+Nejvýchodnější bod ČR|p|2|3|||Tady stezka končí`];
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const MISTA=[];
+MISTA_TXT.forEach((b,o)=>b.trim().split('\n').forEach(l=>{const[nazev,typ,nar,body,vyska,odb,popis]=l.split('|');MISTA.push({c:MISTA.length+1,id:slug(nazev),nazev,typ,nar:+nar,body:+body,vyska,odb:!!odb,popis,obl:o})}));
+if(typeof module!=='undefined')module.exports={OBLASTI,MISTA,slug};
+
+// Pravidla výpočtu a zadání. p = podmínka, kterou umí ověřit splneno().
+const SIL=8, KROK=10;
+// Platná pravidla. noc: 'cely' = nocleh ruší celý přesun, 'cast' = odpustí jen 1 sílu a zbytek jde do dalšího dne.
+// Ostatní může změnit podmínka výpravy: sil na den, min/max míst v úseku, max dní, min noclehů, max náročnost místa, po kolika úsecích hra končí.
+const ZAKLAD={sil:SIL,minM:4,maxM:99,maxD:99,minN:0,maxNar:5,cil:4};
+const PRAV={noc:'cely',...ZAKLAD};
+const nastav=(pod,noc='cely')=>Object.assign(PRAV,ZAKLAD,pod?pod.p:{},{noc});
+const TYPY={v:'Vrchol',s:'Skály',w:'Voda',p:'Památka',o:'Obec',c:'Chata'};
+const presun=(a,b)=>Math.floor((b.c-a.c)/KROK);
+// karty seřazené podle čísla, noci = Set indexů, za kterými je nocleh (nocleh ruší cenu přesunu)
+function dny(k,noci){const d=[0];k.forEach((m,i)=>{if(i){if(noci.has(i-1))d.push(PRAV.noc=='cast'?Math.max(0,presun(k[i-1],m)-1):0);else d[d.length-1]+=presun(k[i-1],m)}d[d.length-1]+=m.nar});return d}
+const DELKY=[[5,3],[7,5],[9,10]]; // od kolika míst, kolik bodů
+const delka=n=>DELKY.reduce((b,[m,v])=>n>=m?v:b,0);
+const mist=n=>n+(n==1?' místo':n>1&&n<5?' místa':' míst');
+// Co ještě brání uzavření úseku (prázdné pole = jde uzavřít)
+function brani(k,noci){const o=[],d=noci.size+1,P=PRAV;if(k.length<P.minM)o.push(`chybí ${mist(P.minM-k.length)}`);if(k.length>P.maxM)o.push(`nejvýš ${mist(P.maxM)}`);
+ if(k.length&&dny(k,noci).some(x=>x>P.sil))o.push(`některý den je přes ${P.sil} sil`);if(d>P.maxD)o.push(P.maxD==1?'bez noclehu':`nejvýš ${P.maxD} dny`);if(noci.size<P.minN)o.push('chybí nocleh');if(k.some(m=>m.nar>P.maxNar))o.push(`jen místa s náročností do ${P.maxNar}`);return o}
+var splneno=function(p,k,noci=new Set()){
+ if(k.length<4)return false;
+ const v=p.reg==null?k:k.filter(m=>m.obl==p.reg);
+ if(p.n&&v.length<p.n)return false;
+ for(const t in p.t||{})if(v.filter(m=>m.typ==t).length<p.t[t])return false;
+ if(p.od!=null&&k[0].obl!=p.od)return false;
+ if(p.do!=null&&k.at(-1).obl!=p.do)return false;
+ if(p.odT&&k[0].typ!=p.odT)return false;
+ if(p.doT&&k.at(-1).typ!=p.doT)return false;
+ if(p.ruz&&new Set(k.map(m=>m.typ)).size<p.ruz)return false;
+ if(p.obl&&new Set(k.map(m=>m.obl)).size<p.obl)return false;
+ if(p.body&&v.reduce((s,m)=>s+m.body,0)<p.body)return false;
+ if(p.tez&&v.filter(m=>m.nar>=4).length<p.tez)return false;
+ if(p.nej&&k.filter(m=>m.body>=3).length<p.nej)return false;
+ return true}
+// oblast(i) | název | text | podmínka
+const ZADANI=[
+[[0],'Města pod horami','2 obce z oblasti 1',{reg:0,t:{o:2}}],
+[[0],'Vzhůru na hřeben','2 vrcholy z oblasti 1, úsek končí vrcholem',{reg:0,t:{v:2},doT:'v'}],
+[[0],'Zapomenuté doly','Památka, skály a obec z oblasti 1',{reg:0,t:{p:1,s:1,o:1}}],
+[[1],'Voda nad pánví','2 vody z oblasti 2',{reg:1,t:{w:2}}],
+[[1],'Krušnohorská magistrála','4 místa z oblasti 2',{reg:1,n:4}],
+[[1],'Dva krušné vrcholy','2 vrcholy z oblasti 2',{reg:1,t:{v:2}}],
+[[2],'Skalní romantika','3 skály z oblasti 3',{reg:2,t:{s:3}}],
+[[2],'Hrady a vyhlídky','Památka a 2 skály z oblasti 3',{reg:2,t:{p:1,s:2}}],
+[[2],'Lužické kužely','2 vrcholy z oblasti 3',{reg:2,t:{v:2}}],
+[[3],'Od pramene k vodopádu','2 vody z oblasti 4',{reg:3,t:{w:2}}],
+[[3],'Bouda k boudě','2 chaty z oblasti 4',{reg:3,t:{c:2}}],
+[[3],'Krkonošská klasika','Vrchol, voda a chata z oblasti 4',{reg:3,t:{v:1,w:1,c:1}}],
+[[4],'Skalní města','2 skály z oblasti 5',{reg:4,t:{s:2}}],
+[[4],'Kaple, hrady, kláštery','2 památky z oblasti 5',{reg:4,t:{p:2}}],
+[[4],'Po hraně stěn','4 místa z oblasti 5, aspoň 1 skály',{reg:4,n:4,t:{s:1}}],
+[[5],'Betonová hranice','2 památky z oblasti 6',{reg:5,t:{p:2}}],
+[[5],'Jiráskova cesta','Vrchol a chata z oblasti 6',{reg:5,t:{v:1,c:1}}],
+[[5],'Celé Orlické hory','4 místa z oblasti 6',{reg:5,n:4}],
+[[6],'Hřebenem Jeseníků','2 vrcholy z oblasti 7',{reg:6,t:{v:2}}],
+[[6],'Kámen a legenda','Skály, památka a chata z oblasti 7',{reg:6,t:{s:1,p:1,c:1}}],
+[[6],'Jesenická výzva','2 místa z oblasti 7 s náročností 4 a víc',{reg:6,tez:2}],
+[[7],'Krajem hradů','2 památky z oblasti 8',{reg:7,t:{p:2}}],
+[[7],'Odpočinková dvojdenní','4 místa z oblasti 8',{reg:7,n:4}],
+[[7],'Podél Odry','Voda, obec a památka z oblasti 8',{reg:7,t:{w:1,o:1,p:1}}],
+[[8],'Beskydské vrcholy','2 vrcholy z oblasti 9',{reg:8,t:{v:2}}],
+[[8],'Bohové a kostelíky','2 památky z oblasti 9',{reg:8,t:{p:2}}],
+[[8],'Na konec světa','4 místa z oblasti 9',{reg:8,n:4}],
+...[['Po hřebeni na východ','v'],['Ze hřebene do pískovců','s'],['Od pískovců do Jizerek','s'],['Z Krkonoš do skal','s'],['Z Broumovska na hřeben','v'],['Z Orlických hor do Jeseníků','v'],['Z Jeseníků do nížiny','p'],['Přes Moravskou bránu','v']].map(([n,t],i)=>[[i,i+1],n,`Start v oblasti ${i+1}, cíl v oblasti ${i+2} je ${{v:'vrchol',s:'skála',p:'památka'}[t]}`,{od:i,do:i+1,doT:t}]),
+...[['Dva krušné štíty','v'],['Skály na obou březích','s'],['Hřebenové vyhlídky','v'],['Dvoje skály','s'],['Pevnostní pás','p'],['Dva hřebeny','v'],['Hrady východu','p'],['Mezi hrady a kostely','p']].map(([n,t],i)=>[[i,i+1],n,`${{v:'Vrchol',s:'Skály',p:'Památka'}[t]} z oblasti ${i+1} a ${{v:'vrchol',s:'skály',p:'památka'}[t]} z oblasti ${i+2}`,{obou:t}]),
+[[],'Všeho trochu','4 různé typy míst v jednom úseku',{ruz:4}],
+[[],'Velký oblouk','Úsek přes 3 oblasti',{obl:3}],
+[[],'Sbírka klenotů','2 místa za 3 body',{nej:2}],
+[[],'Milovník skal','3 skály odkudkoli',{t:{s:3}}],
+[[],'Od pramene k prameni','3 vody odkudkoli',{t:{w:3}}],
+[[],'Kronikář','3 památky odkudkoli',{t:{p:3}}],
+[[],'Sběrač vrcholů','4 vrcholy odkudkoli',{t:{v:4}}]
+].map(([obl,nazev,text,p],i)=>({id:'i'+(i+1),druh:'i',obl,nazev,text,p}));
+// Podmínky výpravy: na začátku se otočí jedna a platí pro všechny celou hru
+const VYPRAVY=[
+['Prodloužený víkend','Každý úsek musíte stihnout za 3 dny.',{maxD:3,cil:3}],
+['Obyčejný víkend','Každý úsek musíte stihnout za 2 dny.',{maxD:2,cil:3}],
+['Nedělní výlet','Vyrážíte za tmy a večer musíte být doma. Na den máte 12 sil, úseky jsou bez noclehu.',{maxD:1,sil:12,cil:3}],
+['Týden dovolené','Času je dost, v každém úseku aspoň jednou přespíte.',{minN:1,cil:2}],
+['Dlouhý přechod','Kvůli pár kilometrům nejedete. Úsek má aspoň 6 míst.',{minM:6,cil:2}],
+['Vlak nepočká','Jízdenky už máte. Úsek má nejvýš 5 míst.',{maxM:5,cil:4}],
+['Puchýře','Nové boty byly chyba. Úsek má nejvýš 6 míst.',{maxM:6,cil:3}],
+['Těžký batoh','Zabalili jste všechno. Na den máte jen 7 sil.',{sil:7,cil:3}],
+['Krátké zimní dny','Stmívá se ve čtyři. Na den máte jen 6 sil.',{sil:6,cil:3}],
+['Nalehko','Bez stanu se jde líp. Na den máte 10 sil, ale v úseku nejvýš 1 nocleh.',{sil:10,maxD:2,cil:3}],
+['S dětmi','Jako místo jdou vyložit jen karty s náročností nejvýš 3.',{maxNar:3,cil:3}]
+].map(([nazev,text,p],i)=>({id:'v'+(i+1),druh:'s',obl:[],nazev,text:`${text} Hraje se do ${p.cil} úseků.`,p}));
+{const z=splneno;splneno=function(p,k,n){if(p.obou){const o=ob=>k.some(m=>m.obl==ob&&m.typ==p.obou);if(!(o(p.a)&&o(p.a+1)))return false}return z(p,k,n)}}
+// body podle toho, jak často šlo zadání splnit z 12 náhodných karet 3 oblastí (4 snadné, 7 střední, 11 těžké)
+const BODY_ZADANI=[7,7,11,11,7,7,11,7,11,7,11,7,11,7,7,7,11,7,11,11,7,7,7,11,7,7,4,4,4,4,7,4,4,4,4,7,7,7,7,7,7,7,7,4,4,7,7,11,7,11];
+ZADANI.forEach((z,i)=>{z.body=BODY_ZADANI[i];if(z.p.obou)z.p.a=z.obl[0]});
+if(typeof module!=='undefined')module.exports={SIL,TYPY,presun,dny,delka,splneno,ZADANI,VYPRAVY,nastav,brani,mist};
+// Rozbor zadání na dílčí podmínky: [popis, kolik je, kolik má být, karty, které přispívají]. Musí dávat stejný výsledek jako splneno().
+const MN={v:'Vrcholy',s:'Skály',w:'Vody',p:'Památky',o:'Obce',c:'Chaty'};
+function rozbor(p,k,noci=new Set()){
+ const o=[],v=p.reg==null?k:k.filter(m=>m.obl==p.reg),z=p.reg==null?'':` z oblasti ${p.reg+1}`,a=k[0],b=k.at(-1),ano=(t,ok,kt=[])=>o.push([t,ok?1:0,1,ok?kt:[]]);
+ if(p.n)o.push(['Místa'+z,v.length,p.n,v]);
+ for(const t in p.t||{}){const x=v.filter(m=>m.typ==t);o.push([MN[t]+z,x.length,p.t[t],x])}
+ if(p.obou)for(const r of[p.a,p.a+1]){const x=k.filter(m=>m.obl==r&&m.typ==p.obou);o.push([`${MN[p.obou]} z oblasti ${r+1}`,x.length,1,x])}
+ if(p.od!=null)ano(`Start v oblasti ${p.od+1}`,a&&a.obl==p.od,[a]);
+ if(p.odT)ano(`Start: ${TYPY[p.odT].toLowerCase()}`,a&&a.typ==p.odT,[a]);
+ if(p.do!=null)ano(`Cíl v oblasti ${p.do+1}`,b&&k.length>1&&b.obl==p.do,[b]);
+ if(p.doT)ano(`Cíl: ${TYPY[p.doT].toLowerCase()}`,b&&k.length>1&&b.typ==p.doT,[b]);
+ if(p.ruz){const s={};k.forEach(m=>s[m.typ]??=m);o.push(['Různé typy míst',Object.keys(s).length,p.ruz,Object.values(s)])}
+ if(p.obl){const s={};k.forEach(m=>s[m.obl]??=m);o.push(['Různé oblasti',Object.keys(s).length,p.obl,Object.values(s)])}
+ if(p.body)o.push(['Body z míst',v.reduce((s,m)=>s+m.body,0),p.body,[]]);
+ if(p.tez){const x=v.filter(m=>m.nar>=4);o.push(['Náročnost 4 a víc'+z,x.length,p.tez,x])}
+ if(p.nej){const x=k.filter(m=>m.body>=3);o.push(['Místa za 3 body',x.length,p.nej,x])}
+ return o.map(([t,m,n,kt,ok])=>({t,m,n,kt,ok:ok??m>=n,ano:n==1&&/^(Start|Cíl)/.test(t)}))}
+// Nejlepší úsek z ruky (do 9 míst a 3 noclehů, podle platných pravidel); p = zadání, které musí splnit, nebo null
+function nejlepsi(ruka,p,hodnota){ruka=[...ruka].sort((a,b)=>a.c-b.c);let best=null;const n=ruka.length;
+ for(let m=0;m<1<<n;m++){let c=0;for(let x=m;x;x&=x-1)c++;if(c<PRAV.minM||c>Math.min(9,PRAV.maxM))continue;const k=ruka.filter((_,i)=>m>>i&1);if(k.some(x=>x.nar>PRAV.maxNar))continue;const L=k.length-1,max=Math.min(3,n-c,PRAV.maxD-1);
+  // noclehy jen tam, kde jsou potřeba: jdi po dnech a zkoušej, po kterém místě přespat
+  const jdi=(od,s)=>{if(!brani(k,s).length&&(!p||splneno(p,k,s))){const h=hodnota(k,s);if(!best||h>best.h)best={h,k,noci:new Set(s)}}if(s.size<max)for(let i=od;i<L;i++){s.add(i);if(dny(k,s).slice(0,s.size).every(x=>x<=PRAV.sil))jdi(i+1,s);s.delete(i)}};jdi(0,new Set())}
+ return best}
+if(typeof module!=='undefined')Object.assign(module.exports,{rozbor,nejlepsi,PRAV,SIL});
+
+// Vzhled karet: obrázky, líc místa, zadání, rub s noclehem
+const BARVY=['#b5482a','#8a6a17','#2f7d5b','#2a6fb0','#7a4fa0','#b03a6b','#1b7885','#66791b','#b85f0c'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mix=(h,t,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-p)+parseInt(t.slice(i,i+2),16)*p).toString(16).padStart(2,'0')).join('');
+function rnd(s){s=s*7919+13;return()=>(s=s*16807%2147483647)/2147483647}
+const strom=(x,y,h,f)=>`<path d="M${x} ${y-h}l${h*.28} ${h*.45}h-${h*.12}l${h*.2} ${h*.5}h-${h*.72}l${h*.2}-${h*.5}h-${h*.12}z" fill="${f}"/>`;
+const hreben=(R,y,a,f)=>{let d=`M0 62V${y}`,x=0;while(x<100){const n=x+12+R()*14;d+=`Q${(x+n)/2} ${y-a*(.4+R())} ${n} ${y-R()*a*.3}`;x=n}return`<path d="${d}V62z" fill="${f}"/>`};
+function obraz(m){const R=rnd(m.c),b=BARVY[m.obl],sky=mix(b,'#ffffff',.8),f1=mix(b,'#ffffff',.55),f2=mix(b,'#ffffff',.25),f3=b,f4=mix(b,'#000000',.4),lt='#fffdf4';
+ const sx=20+R()*60,x=42+R()*18;let s=`<rect width="100" height="62" fill="${sky}"/><circle cx="${sx}" cy="${17+R()*6}" r="6" fill="${lt}"/>`+hreben(R,36,12,f1);
+ const pop=hreben(R,54,6,f4),les=(n,y)=>{let o='';for(let i=0;i<n;i++)o+=strom(R()*100,y+R()*5,7+R()*6,f4);return o},n=m.nazev.toLowerCase();
+ if(m.typ=='v'){const h=16+m.nar*4.6,y=58-h,w=34+R()*10;s+=`<path d="M${x-w} 62Q${x-w*.35} ${y+h*.35} ${x} ${y}Q${x+w*.4} ${y+h*.4} ${x+w} 62z" fill="${f3}"/><path d="M${x} ${y}Q${x+w*.4} ${y+h*.4} ${x+w} 62H${x+4}Q${x+7} ${y+h*.5} ${x} ${y}z" fill="${f4}" opacity=".45"/>`;
+  if(+m.vyska>=1250)s+=`<path d="M${x-8} ${y+7.5}Q${x-3} ${y+2} ${x} ${y}Q${x+4} ${y+3} ${x+9} ${y+8}l-4-1-4 3-4-3-3 3z" fill="#fff"/>`;
+  if(/rozhled|vysíla/.test(m.popis.toLowerCase()))s+=`<path d="M${x-2} ${y+1}l1-9h2l1 9z" fill="${lt}"/><rect x="${x-2.6}" y="${y-10}" width="5.2" height="2.6" fill="${lt}"/>`;else s+=`<path d="M${x} ${y+1}v-7m-2.2 2.2h4.4" stroke="${lt}" stroke-width="1.1"/>`;s+=pop+les(7,59)}
+ else if(m.typ=='s'){let xx=8+R()*8;s+=hreben(R,48,8,f2);if(/brána/.test(n))s+=`<path d="M14 62V30q6-9 22-8h32q18 0 20 9v31H74V44q-2-11-24-11T28 44v18z" fill="${f3}"/><path d="M80 24q8 2 8 7v31H78V36z" fill="${f4}" opacity=".5"/>`;
+  else if(/varhan/.test(m.popis.toLowerCase()))for(let i=0;i<13;i++){const h=20+Math.sin(i/12*3.1)*18+R()*4;s+=`<rect x="${12+i*6}" y="${60-h}" width="5.6" height="${h}" fill="${i%2?f3:f4}"/>`}
+  else while(xx<88){const w=9+R()*9,h=18+R()*22;s+=`<path d="M${xx} 62l1-${h-3}q${w*.2}-4 ${w*.5}-3.4t${w*.45} 4L${xx+w} 62z" fill="${f3}"/><path d="M${xx+w*.6} ${64.6-h-4}q${w*.35} 1 ${w*.35} 4L${xx+w} 62H${xx+w*.55}z" fill="${f4}" opacity=".5"/><path d="M${xx+1} ${62-h*.55}h${w*.6}" stroke="${f1}" stroke-width=".8"/>`;xx+=w+1+R()*5}s+=pop+les(5,60)}
+ else if(m.typ=='w'){const vo='#4f9fc4',vs='#a9d8ea';s+=hreben(R,46,14,f2);if(/vodop|štolp|soutěs|peklo|brána/.test(n))s+=`<path d="M0 62V26l36 3 5 33zM100 62V22L62 28l-6 34z" fill="${f3}"/><path d="M100 62V22l-14 2-4 38z" fill="${f4}" opacity=".5"/><path d="M37 28h25l-3 14 5 20H34l5-20z" fill="${vs}"/><path d="M43 29l1 14-3 18m10-32l1 15 2 17m3-30l-2 12" stroke="#fff" stroke-width="1.5" fill="none"/>`+les(4,34);
+  else if(/pramen/.test(n))s+=hreben(R,50,4,f3)+`<ellipse cx="50" cy="52" rx="19" ry="7" fill="${f4}"/><ellipse cx="50" cy="51" rx="15" ry="5" fill="${vo}"/><path d="M39 50q5-2 10 0t11 0" stroke="#fff" fill="none"/><path d="M54 55q8 4 5 8" stroke="${vs}" stroke-width="3" fill="none"/>`+les(4,40);
+  else s+=`<rect y="44" width="100" height="18" fill="${vo}"/><path d="M10 49h22m12 4h30m-52 5h16m24 0h20m6-9h12" stroke="${vs}" stroke-width="1.3"/>`+les(8,43)+`<path d="M0 62q18-9 40-3l12 3z" fill="${f4}"/>`}
+ else if(m.typ=='p'){s+=hreben(R,48,8,f2);if(/bod|trojmezí/.test(n))s+=pop+`<path d="M41 60V28l4-4h10l4 4v32z" fill="${lt}"/><path d="M53 24h2l4 4v32h-6z" fill="${f1}"/><path d="M41 34h18v6H41z" fill="#c21a27"/>`;
+  else if(/tvrz h|tvrz s|tvrz b|pevnost|šance/.test(n))s+=pop+`<path d="M18 60V42q2-7 12-7h40q10 0 12 7v18z" fill="${f3}"/><path d="M66 35h4q10 0 12 7v18H66z" fill="${f4}" opacity=".5"/><rect x="28" y="44" width="14" height="4" fill="${f4}"/><rect x="52" y="44" width="10" height="4" fill="${f4}"/><path d="M42 35q2-7 8-7t8 7z" fill="${f4}"/>`;
+  else if(/hrad|šaun|tolš|jičín|trúba|zám/.test(n))s+=`<path d="M4 62q14-16 30-17h34q18 3 28 17z" fill="${f3}"/><path d="M30 46V32h9v-3h3v3h8V20h2v-3h3v3h3v-3h3v3h3v12h8v14z" fill="${lt}"/><path d="M58 20h6v12h8v14H58z" fill="${f1}"/><path d="M56 27h3v4h-3zm-19 9h3v4h-3z" fill="${f4}"/>`+les(6,60);
+  else if(/důl|mlýn|přehrada/.test(n))s+=pop+`<path d="M22 60V38l16-8v8l16-8v30z" fill="${lt}"/><path d="M54 60V34h14l5 26z" fill="${f1}"/><path d="M28 60v-9h7v9zm14-14h6v5h-6z" fill="${f4}"/><path d="M60 34V20h4v14z" fill="${f3}"/>`+les(4,61);
+  else if(/slůn/.test(n))s+=pop+`<path d="M26 60V40q2-12 20-12h14q12 0 13 11 5 1 4 16h-4q0-7-3-8l-2 13h-8V49H46v11h-8V48l-4 12z" fill="${f3}"/><circle cx="66" cy="36" r="1.2" fill="${lt}"/>`;
+  else s+=pop+`<path d="M34 60V42l16-9 16 9v18z" fill="${lt}"/><path d="M58 38l8 4v18h-8z" fill="${f1}"/><path d="M30 44l20-12 20 12-2 2-18-10-18 10z" fill="${f3}"/><path d="M46 35V24l4-9 4 9v11z" fill="${f3}"/><path d="M50 16v-6m-2 2h4" stroke="${f4}" stroke-width="1.2"/><path d="M46 60v-9q4-5 8 0v9z" fill="${f4}"/>`+les(4,61)}
+ else if(m.typ=='o'){s+=hreben(R,50,8,f2)+hreben(R,56,4,f3);const d=(a,y,w)=>`<rect x="${a}" y="${y}" width="${w}" height="${w*.62}" fill="${lt}"/><path d="M${a-1.5} ${y}l${w/2+1.5}-${w*.5} ${w/2+1.5} ${w*.5}z" fill="${f4}"/><rect x="${a+w*.38}" y="${y+w*.2}" width="${w*.24}" height="${w*.24}" fill="${f2}"/>`;s+=`<path d="M${x-3.5} 56V34h7v22z" fill="${lt}"/><path d="M${x-4.5} 34l4.5-12 4.5 12z" fill="${f4}"/>`;for(const a of[6,20,x-16,x+7,x+20,84])s+=d(a+R()*4,48+R()*4,9+R()*4)}
+ else s+=pop+`<path d="M22 58V42h56v16z" fill="${f3}"/><path d="M58 58V42h20v16z" fill="${f4}" opacity=".5"/><path d="M16 44l14-20h40l14 20z" fill="${f4}"/><path d="M42 44l8-13 8 13z" fill="${lt}"/><rect x="47" y="38" width="6" height="5" fill="${f3}"/>`+[27,37,58,68].map(a=>`<rect x="${a}" y="47" width="5" height="5" fill="#ffe08a"/>`).join('')+`<rect x="64" y="20" width="4" height="8" fill="${f3}"/>`+les(4,61);
+ return`<svg class="a" viewBox="0 0 100 62" aria-hidden="true">${s}</svg>`}
+const pips=n=>`<svg viewBox="0 0 60 12" role="img" aria-label="Náročnost ${n} z 5">${[0,1,2,3,4].map(i=>`<path d="M${i*12+1} 11l5-9 5 9z" fill="${i<n?'#1b1d1f':'none'}" stroke="#1b1d1f" stroke-width="1"/>`).join('')}</svg>`;
+const kMisto=m=>`<div class="k"><div>${obraz(m)}<span class="c">${m.c}</span>${m.body?`<span class="bd">${m.body}</span>`:''}<div class="t"><div class="n">${esc(m.nazev)}</div><div class="p">${esc(m.popis)}</div><div class="f"><span>${TYPY[m.typ]}</span>${pips(m.nar)}</div></div><div class="o" style="background:${BARVY[m.obl]}"><i style="--x:${(m.c/MISTA.length*100).toFixed(1)}%"></i>${m.obl+1} ${esc(OBLASTI[m.obl][0])}</div></div></div>`;
+const kZad=z=>{const[a,b]=z.obl,bg=a==null?'#33383b':b==null?BARVY[a]:`linear-gradient(135deg,${BARVY[a]} 50%,${BARVY[b]} 50%)`;return`<div class="k z ${z.druh}"><div style="background:${bg}"><div class="h">${z.druh=='s'?'Podmínka výpravy':a==null?'Kdekoli':'Oblast '+z.obl.map(o=>o+1).join(' a ')}</div><div class="n">${esc(z.nazev)}</div><div class="p">${esc(z.text)}</div>${z.druh=='s'?'':`<div class="bd">${z.body}</div>`}</div></div>`};
+const kRub=`<div class="k nb"><div style="background:#22305c"><svg viewBox="0 0 63 88" style="width:100%;height:100%" aria-hidden="true"><circle cx="46" cy="17" r="8" fill="#f7e9b0"/><circle cx="42.5" cy="15" r="7" fill="#22305c"/>${[[9,10],[20,22],[30,8],[12,36],[54,36],[37,31],[25,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".7" fill="#fff"/>`).join('')}<path d="M0 60Q14 40 26 50T48 44t15 10v34H0z" fill="#33487f"/><path d="M0 66q30-9 63 0v22H0z" fill="#141d3b"/><path d="M14 68l17-24 18 24z" fill="#f7cb2d"/><path d="M31 44l18 24H37z" fill="#c9971b"/><path d="M26 68l5-14 5 14z" fill="#3a2a08"/></svg><div class="n">Nocleh</div></div></div>`;
+
+// Pravidla partie bez zobrazení. K = {m(id) karta, z(id) zadání, mista(start) id karet, ukoly(start) id zadání, vypravy() id podmínek výpravy}
+const LIMIT=6, NABIDKA=5;
+function Hra(K,R=Math.random){
+ const mich=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const X={};
+ // podmínka výpravy: id, 'nahodne', nebo '' pro hru bez podmínky
+ X.prav=G=>nastav(G.vyp&&K.z(G.vyp),G.noc);
+ X.nova=({start,boti,vyp,noc})=>{if(vyp=='nahodne')vyp=mich(K.vypravy())[0]||'';const G={v:2,start,vyp,cil:nastav(vyp&&K.z(vyp),noc).cil,noc,kolo:1,na:0,faze:'zadani',lizl:0,vylozil:0,bal:mich(K.mista(start)),odh:[],nab:[],zbal:mich(K.ukoly(start)),volba:[],minV:2,posledni:null,log:[]};
+  G.hr=Array.from({length:boti+1},(_,i)=>({jmeno:i?'Soupeř '+'AB'[i-1]:'Ty',bot:i>0,ruka:G.bal.splice(0,LIMIT),us:[],zad:[],hotove:[],ceka:0,st:{tahu:0,bez:0,noci:0,vzdal:0,odhoz:0}}));
+  G.nab=G.bal.splice(0,NABIDKA);
+  G.hr.forEach((h,i)=>{const t=G.zbal.splice(0,3);if(i)h.zad=t.sort((a,b)=>K.z(a).body-K.z(b).body).slice(0,2),G.zbal.unshift(...t.slice(2));else G.volba=t});return G};
+ X.usek=us=>{const k=[],noci=new Set();us.forEach(x=>x.noc?noci.add(k.length-1):k.push(K.m(x.id)));return{k,noci}};
+ const dopln=G=>{while(G.nab.length<NABIDKA){const c=lizniB(G);if(!c)break;G.nab.push(c)}};
+ const lizniB=G=>{if(!G.bal.length&&G.odh.length){G.bal=mich(G.odh);G.odh=[];G.log.push('Balíček došel, zamíchaly se odhozené karty.')}return G.bal.shift()};
+ // kam jde karta vložit; počítá s pravidly nastavenými přes X.prav
+ X.pozice=(us,id,noc)=>{const n=us.filter(x=>!x.noc).length,o=[];if(noc){if(us.length-n>=PRAV.maxD-1)return o;if(n>1)for(let i=1;i<us.length;i++)if(!us[i-1].noc&&!us[i].noc)o.push(i);return o}
+  if(n>=PRAV.maxM||K.m(id).nar>PRAV.maxNar)return o;const c=K.m(id).c;if(!n)return[0];if(n==1)return[c<K.m(us[0].id).c?0:1];
+  for(let i=1;i<us.length;i++){let a=i-1,b=i;while(us[a].noc)a--;while(us[b].noc)b++;if(K.m(us[a].id).c<c&&c<K.m(us[b].id).c)o.push(i)}return o};
+ X.vloz=(us,i,id,noc)=>[...us.slice(0,i),{id,noc:!!noc},...us.slice(i)];
+ X.skore=(G,pi,us=G.hr[pi].us)=>{X.prav(G);const h=G.hr[pi],{k,noci}=X.usek(us),d=k.length?dny(k,noci):[0],br=brani(k,noci),mista=k.reduce((s,m)=>s+m.body,0),del=delka(k.length);
+  const spl=h.zad.filter(id=>splneno(K.z(id).p,k,noci)),zb=spl.reduce((s,id)=>s+K.z(id).body,0);
+  return{k,noci,d,br,jde:!br.length,mista,del,spl,zb,cel:mista+del+zb}};
+ X.vezmi=(G,i)=>{const h=G.hr[G.na];const id=i<0?lizniB(G):G.nab.splice(i,1)[0];if(id){h.ruka.push(id);dopln(G)}G.lizl++;if(G.lizl>1||!id)G.faze='vyloz';return id};
+ X.vezmiZad=G=>{G.volba=G.zbal.splice(0,2);G.minV=0;G.faze='zadani'};
+ X.nechej=(G,ids)=>{const h=G.hr[G.na];h.zad.push(...ids);G.zbal.push(...G.volba.filter(x=>!ids.includes(x)));G.volba=[];G.faze=G.minV==2?'lizni':'vyloz';G.minV=0};
+ X.zahraj=(G,id,i,noc)=>{X.prav(G);const h=G.hr[G.na];if(G.vylozil>1||!X.pozice(h.us,id,noc).includes(i))return false;h.us=X.vloz(h.us,i,id,noc);h.ruka=h.ruka.filter(x=>x!=id);G.vylozil++;if(noc)h.st.noci++;return true};
+ X.uzavri=G=>{const h=G.hr[G.na],s=X.skore(G,G.na);if(!s.jde)return null;h.hotove.push({cel:s.cel,mista:s.mista,del:s.del,zb:s.zb,spl:s.spl.map(id=>K.z(id).nazev),k:s.k.map(m=>m.nazev),noci:s.noci.size});
+  h.zad=h.zad.filter(x=>!s.spl.includes(x));
+  G.odh.push(...h.us.map(x=>x.id));h.us=[];// kdo první uzavře poslední úsek, spustí konec: ostatní mají ještě jeden tah
+  if(h.hotove.length>=G.cil&&G.posledni==null)G.posledni=G.na;return s};
+ X.vzdej=G=>{const h=G.hr[G.na];G.odh.push(...h.us.map(x=>x.id));h.us=[];h.st.vzdal++};
+ X.odhod=(G,id)=>{const h=G.hr[G.na];h.ruka=h.ruka.filter(x=>x!=id);G.odh.push(id);h.st.odhoz++};
+ // vrací false, když je v ruce moc karet
+ X.konecTahu=G=>{const h=G.hr[G.na];if(h.ruka.length>LIMIT){G.faze='odhod';return false}h.st.tahu++;if(!G.vylozil){h.st.bez++;h.ceka++}else h.ceka=0;G.lizl=G.vylozil=0;G.uzavreno=false;G.faze='lizni';G.na=(G.na+1)%G.hr.length;
+  if(G.na===G.posledni){G.faze='konec';return true}
+  if(!G.na)G.kolo++;
+  return true};
+ X.vysledek=h=>{const s=f=>h.hotove.reduce((a,x)=>a+x[f],0),minus=h.zad.reduce((a,id)=>a+K.z(id).body,0);return{mista:s('mista'),del:s('del'),zb:s('zb'),minus,cel:s('cel')-minus}};
+ // jednoduchý soupeř: zkouší všechna vyložení jedné až dvou karet a hodnotí výsledný stav
+ const hodnot=(G,pi,us,ruka)=>{if(!us.length)return 0;const s=X.skore(G,pi,us);let v=2+s.k.length*2+s.mista+s.del+(s.k.length>=4?s.zb:0)-s.d.reduce((a,x)=>a+Math.max(0,x-PRAV.sil)*3,0)-s.noci.size*1.5-Math.max(0,PRAV.minN-s.noci.size)*4;const cile=Math.min(6,PRAV.maxM);
+  for(const id of G.hr[pi].zad)if(!s.spl.includes(id)){const r=rozbor(K.z(id).p,s.k,s.noci);v+=K.z(id).body*.45*r.reduce((a,x)=>a+(x.ok?1:x.n?Math.min(1,x.m/x.n):0),0)/r.length}
+  const vejde=ruka.filter(id=>X.pozice(us,id,false).length).length;v+=s.k.length<cile?Math.min(vejde,cile-s.k.length)*1.3:0;if(s.k.length>1)v-=Math.max(0,s.k.at(-1).c-s.k[0].c-34)*.12;return v};
+ const tahy=(us,ruka)=>{const o=[];for(const id of ruka)for(const noc of[false,true])for(const i of X.pozice(us,id,noc))o.push([id,i,noc]);return o};
+ X.bot=G=>{X.prav(G);const pi=G.na,h=G.hr[pi],co=[];const H=(us,r)=>hodnot(G,pi,us,r);
+  if(!h.zad.length&&G.zbal.length>1&&G.posledni==null){X.vezmiZad(G);const t=[...G.volba].sort((a,b)=>K.z(a).body-K.z(b).body);X.nechej(G,[t[0]]);co.push('dobral si zadání')}
+  else while(G.faze=='lizni'){let nej=-1,nv=2;G.nab.forEach((id,i)=>{const b=H(h.us,h.ruka);const v=h.us.length?Math.max(...X.pozice(h.us,id,false).map(p=>H(X.vloz(h.us,p,id),h.ruka)),b-9)-b:K.m(id).body+.5;if(v>nv){nv=v;nej=i}});const id=X.vezmi(G,nej);co.push(nej<0?'lízl z balíčku':`vzal ${K.m(id).nazev}`)}
+  while(G.vylozil<2){const z=H(h.us,h.ruka);let b=null,bv=z+.3;for(const t of tahy(h.us,h.ruka)){const us=X.vloz(h.us,t[1],t[0],t[2]),r=h.ruka.filter(x=>x!=t[0]);let v=H(us,r);if(G.vylozil<1&&r.length)for(const u of tahy(us,r))v=Math.max(v,H(X.vloz(us,u[1],u[0],u[2]),r.filter(x=>x!=u[0]))-.4);if(v>bv){bv=v;b=t}}
+   if(!b)break;X.zahraj(G,...b);co.push(b[2]?'položil nocleh':`vyložil ${K.m(b[0]).nazev}`)}
+  const s=X.skore(G,pi);if(s.jde){const jeste=s.k.length<Math.min(6,PRAV.maxM)&&G.posledni==null&&h.ruka.some(id=>X.pozice(h.us,id,false).some(p=>{const q=X.skore(G,pi,X.vloz(h.us,p,id));return q.jde&&q.cel>s.cel+3}));if(!jeste){X.uzavri(G);co.push(`uzavřel úsek za ${s.cel} bodů`)}}
+  else if(!G.vylozil&&h.ceka>1&&h.us.length){X.vzdej(G);co.push('vzdal rozestavěný úsek')}
+  while(h.ruka.length>LIMIT){const x=[...h.ruka].sort((a,b)=>(X.pozice(h.us,a,false).length?5:0)+K.m(a).body-(X.pozice(h.us,b,false).length?5:0)-K.m(b).body)[0];X.odhod(G,x)}
+  const kolo=G.kolo;G.log.push(`${kolo}. kolo, ${h.jmeno}: ${co.join(', ')}.`);X.konecTahu(G)};
+ return X}
+if(typeof module!=='undefined')module.exports={Hra,LIMIT};
+
+// Náhrada za app.js v testovací verzi: karty bez úprav, výsledek se místo ukládání kopíruje
+{
+const mi=new Map(MISTA.map(m=>[m.id,m])),za=new Map([...ZADANI,...VYPRAVY].map(z=>[z.id,z])),$=i=>document.getElementById(i);
+const text=(r)=>[`Stezka Českem, karetní hra: testovací verze ${VERZE}`,`Oblasti ${r.oblasti} až ${r.oblasti+2}, podmínka: ${r.podminka||'žádná'}, nocleh: ${r.nocleh=='cely'?'ruší celý přesun':'odpustí 1 sílu'}, odehraných kol: ${r.kol}`,
+ ...r.hraci.map(h=>`${h.jmeno}: ${h.cel} b. (místa ${h.mista}, délka ${h.del}, zadání ${h.zb}, nesplněná ${-h.minus}). Splněno ${h.useky.reduce((a,u)=>a+u.spl.length,0)} zadání, nesplněno ${h.nesplneno}. Úseky: ${h.useky.map(u=>u.k.length+' míst').join(', ')||'žádný'}. Tahů ${h.tahu}, bez vyložení ${h.bez}, zahozené úseky ${h.vzdal}.`),
+ `Poznámka: ${r.poznamka||'-'}`].join('\n');
+self.STEZKA={najdi:id=>mi.get(id),zad:id=>za.get(id),jeZad:id=>za.get(id),ok:()=>true,db:()=>false,klic:'stezka-test-'+VERZE,
+ async poslat(r,stav){const t=text(r),v=$('vystup');v.value=t;v.hidden=false;try{await navigator.clipboard.writeText(t);stav.textContent='Zkopírováno, pošli to autorům.'}catch{v.select();stav.textContent='Zkopíruj text níže a pošli ho autorům.'}},
+ spust(){const jdi=()=>{const p=location.hash=='#pravidla';$('hrat').hidden=p;$('pravidla').hidden=!p;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',(a.hash=='#pravidla')==p));if(!p)HRAT.ukaz();scrollTo(0,0)};addEventListener('hashchange',jdi);jdi()}};
+}
+
+// Hrát: zobrazení partie nad pravidly z hra.js. STEZKA dodává app.js (artefakt), nebo samostatne.js (testovací verze)
+{
+const $=i=>document.getElementById(i),S=self.STEZKA,{najdi,zad,ok}=S,KL=S.klic||'stezka-hra-v2';
+const X=Hra({m:najdi,z:zad,mista:s=>MISTA.filter(m=>m.obl>=s&&m.obl<s+3&&ok(m)).map(m=>m.id),ukoly:s=>ZADANI.filter(z=>ok(z)&&z.obl.every(o=>o>=s&&o<s+3)).map(z=>z.id),vypravy:()=>VYPRAVY.filter(ok).map(z=>z.id)});
+let G=null,sel=null,zpet=[],vyb=[],nova=false,vzdat=false,zprava='',odLogu=0,bezi=false,ulozeno='';
+const uloz=()=>{try{localStorage.setItem(KL,JSON.stringify(G))}catch{}};
+const platna=g=>{try{return g?.v==2&&[...g.bal,...g.odh,...g.nab,...g.hr.flatMap(h=>[...h.ruka,...h.us.map(x=>x.id)])].every(id=>MISTA.some(m=>m.id==id))&&[...g.zbal,...g.volba,...(g.vyp?[g.vyp]:[]),...g.hr.flatMap(h=>h.zad)].every(id=>S.jeZad(id))}catch{return false}};
+const cs=(n,a,b,c)=>`${n} ${n==1?a:n>1&&n<5?b:c}`;
+const karta=(id,cl='',at='')=>`<button class="kb ${cl}" data-id="${id}" ${at}>${kMisto(najdi(id))}</button>`;
+function ukol(id,s){const z=zad(id),ro=rozbor(z.p,s.k,s.noci),hot=s.k.length&&ro.every(x=>x.ok);return`<li class="${hot&&s.jde?'ok':''}"><div>${kZad(z)}</div><div><ul>${ro.map(x=>`<li class="${x.ok?'pl':''}"><div class="pr"><span>${x.ok?'✓ ':''}${x.t}</span><b>${x.ano?(x.ok?'ano':'ne'):x.n?`${x.m} z ${x.n}`:x.m}</b></div>${x.n?`<div class="ba"><i style="width:${Math.min(100,x.m/x.n*100)}%"></i></div>`:''}</li>`).join('')}</ul>${hot?`<b>${s.jde?`Při uzavření +${z.body}`:'Podmínky sedí, úsek ještě nejde uzavřít'}</b>`:''}</div></li>`}
+const dnyT=s=>!s.k.length?'':s.d.map((x,i)=>`<span class="${x>PRAV.sil?'zle':''}">${i+1}. den: ${x} z ${PRAV.sil}</span>`).join(', ');
+function usekHtml(us,vyklada){const c=vyklada&&sel,pm=c?X.pozice(us,sel,false):[],pn=c?X.pozice(us,sel,true):[];let o='';
+ const slot=(i,noc)=>{const s=X.skore(G,0,X.vloz(us,i,sel,noc));return`<button class="b slot ${noc?'nn':''}" data-i="${i}" data-n="${noc?1:''}">${noc?'Dát jako nocleh':'Vyložit sem'}<small class="${s.d.every(x=>x<=PRAV.sil)?'':'zle'}">síly ${s.d.join(' | ')}</small></button>`};
+ for(let i=0;i<=us.length;i++){if(pm.includes(i)||pn.includes(i))o+=`<div class="sl">${pm.includes(i)?slot(i,false):''}${pn.includes(i)?slot(i,true):''}</div>`;if(i<us.length)o+=`<div class="uk">${us[i].noc?kRub:kMisto(najdi(us[i].id))}</div>`}return o}
+function kresli(){const hr=$('hrat');if(hr.hidden)return;
+ const hraje=G&&!nova;$('h-nas').hidden=!!hraje;$('h-hra').hidden=!hraje;$('h-zpet').hidden=!G;if(!hraje)return;X.prav(G);
+ const ja=G.hr[0],mujTah=G.na==0&&G.faze!='konec',s=X.skore(G,0),f=G.faze,konec=f=='konec';
+ const kr=(n,t,a)=>`<li ${a?'aria-current="step"':''}>${t}${n}</li>`;
+ $('h-kr').innerHTML=konec?'':kr(` ${G.lizl} ze 2`,'Lízni',mujTah&&f=='lizni')+kr(` ${Math.min(2,G.vylozil)} ze 2`,'Vylož',mujTah&&f=='vyloz')+kr(` ${LIMIT}`,'Ruka max',mujTah&&f=='odhod');
+ $('h-vy').textContent=konec?'Konec hry':!mujTah?`Hraje ${G.hr[G.na].jmeno}`:f=='zadani'?(G.minV==2?'Vyber aspoň 2 zadání, která si necháš':'Nech si, která chceš, klidně žádné'):f=='lizni'?(G.lizl?'Vezmi ještě jednu kartu':'Vezmi kartu z nabídky, nebo lízni z balíčku'):f=='odhod'?`Moc karet. Klepni na ${cs(ja.ruka.length-LIMIT,'kartu, kterou odhodíš','karty, které odhodíš','karet, které odhodíš')}`:G.uzavreno?'Úsek je uzavřený, ukonči tah':G.vylozil>1?'Vyloženo. Uzavři úsek, nebo ukonči tah':sel?'Vyber místo v úseku':'Vyber kartu z ruky, nebo ukonči tah';
+ const b=[];if(mujTah){if(f=='zadani')b.push(`<button class="b hl" data-a="nechat" ${vyb.length<Math.min(G.minV,G.volba.length)?'disabled':''}>${vyb.length||G.minV?`Nechat vybraná (${vyb.length})`:'Nenechat si žádné'}</button>`);
+  if(f=='lizni'){b.push(`<button class="b hl" data-a="balik">Líznout z balíčku</button>`);if(!G.lizl)b.push(`<button class="b" data-a="dzad" ${G.zbal.length?'':'disabled'}>Místo karet 2 zadání</button>`)}
+  if(f=='vyloz'){if(s.jde&&!G.uzavreno)b.push(`<button class="b zl" data-a="uzavrit">Uzavřít za ${s.cel} b.</button>`);b.push(`<button class="b hl" data-a="konec">Ukončit tah</button>`);if(zpet.length)b.push('<button class="b" data-a="zpet">Vrátit vyložení</button>');if(ja.us.length&&!G.uzavreno&&!G.vylozil)b.push(`<button class="b" data-a="vzdat">${vzdat?'Opravdu zahodit celý úsek?':'Vzdát úsek'}</button>`)}}
+ if(konec)b.push('<button class="b hl" data-a="znovu">Nová hra</button>');$('h-tl').innerHTML=b.join('');
+ $('h-zp').textContent=zprava;$('h-zp').hidden=!zprava;
+ $('h-hr').innerHTML=G.hr.map((h,i)=>{const v=h.hotove.reduce((a,x)=>a+x.cel,0);return`<div class="${i==G.na&&!konec?'na':''}"><b>${h.jmeno}</b><span class="bo">${v} b.</span><span>úseky ${h.hotove.length} z ${G.cil}, ruka ${h.ruka.length}, zadání ${h.zad.length}</span></div>`}).join('');
+ $('h-ko').textContent=konec?`Odehráno kol: ${G.kolo}`:`${G.kolo}. kolo${G.posledni!=null?', poslední tahy':''}. Balíček ${G.bal.length}, odhozeno ${G.odh.length}, balíček zadání ${G.zbal.length}.`;
+ const lg=G.log.slice(odLogu);$('h-lg').innerHTML=lg.map(x=>`<li>${esc(x)}</li>`).join('');$('h-lg').hidden=!lg.length||konec;
+ $('h-vo').hidden=!(mujTah&&f=='zadani');$('h-vo').innerHTML=G.volba.map(id=>`<button class="kb ${vyb.includes(id)?'in':''}" data-z="${id}" aria-pressed="${vyb.includes(id)}">${kZad(zad(id))}</button>`).join('');
+ $('h-de').hidden=konec;const muz=mujTah&&f=='lizni';
+ $('h-na').innerHTML=G.nab.map((id,i)=>karta(id,muz?'jde':'',`data-n="${i}" ${muz?'':'disabled'}`)).join('')+`<button class="kb ${muz?'jde':''}" data-n="-1" ${muz?'':'disabled'} aria-label="Líznout z balíčku">${kRub}</button>`;
+ $('h-us').innerHTML=usekHtml(ja.us,mujTah&&f=='vyloz'&&G.vylozil<2&&!G.uzavreno)||'<p class="mut" style="margin:auto">Úsek je prázdný. První dvě vyložená místa budou start a cíl.</p>';
+ $('h-si').innerHTML=(dnyT(s)?dnyT(s)+'. ':'')+(s.k.length?`${cs(s.k.length,'místo','místa','míst')}, zatím ${s.mista} za místa a ${s.del} za délku. ${s.jde?'Jde uzavřít.':`Zatím nejde uzavřít: ${s.br.join(', ')}.`}`:'');
+ const ne=sel&&mujTah&&f=='vyloz'&&!X.pozice(ja.us,sel,false).length&&!X.pozice(ja.us,sel,true).length;$('h-ne').textContent=ne?`${najdi(sel).nazev} teď nejde vyložit jako místo ani jako nocleh.`:'';
+ $('h-rt').textContent=`Tvoje ruka: ${cs(ja.ruka.length,'karta','karty','karet')}, na konci tahu nejvýš ${LIMIT}`;$('h-rt').className=ja.ruka.length>LIMIT?'zle':'';
+ const rj=mujTah&&(f=='odhod'||f=='vyloz'&&G.vylozil<2&&!G.uzavreno);
+ $('h-ru').innerHTML=[...ja.ruka].sort((a,b)=>najdi(a).c-najdi(b).c).map(id=>karta(id,(sel==id?'in':'')+(f=='odhod'&&mujTah?' pryc':''),rj?'':'disabled')).join('');
+ $('h-pd').innerHTML=G.vyp?`<b>${esc(zad(G.vyp).nazev)}.</b> ${esc(zad(G.vyp).text)}`:`Bez podmínky, hraje se do ${G.cil} úseků.`;$('h-uk').innerHTML=ja.zad.map(id=>ukol(id,s)).join('')||'<li style="display:block">Nemáš žádné zadání.</li>';
+ $('h-so').innerHTML=G.hr.slice(1).map((h,i)=>`<h3>${h.jmeno}, rozestavěný úsek</h3><div class="ru us">${usekHtml(h.us,false)||'<p class="mut" style="margin:auto">Nic nevyložil.</p>'}</div>`).join('');
+ $('h-vh').hidden=!ja.hotove.length&&!konec;$('h-ho').innerHTML=ja.hotove.map(h=>`<li><b>${h.cel} bodů</b>: místa ${h.mista}, délka ${h.del}, zadání ${h.zb}${h.spl.length?` (${h.spl.map(esc).join(', ')})`:''}<br><span class="mut">${h.k.map(esc).join(' → ')}</span></li>`).join('');
+ $('h-vy2').hidden=!konec;if(konec){const r=G.hr.map(h=>({h,v:X.vysledek(h)})).sort((a,b)=>b.v.cel-a.v.cel),t=ja.st;
+  $('h-ta').innerHTML='<tr><th></th><th>Místa</th><th>Délka</th><th>Zadání</th><th>Nesplněná</th><th>Celkem</th></tr>'+r.map(({h,v})=>`<tr><th>${h.jmeno}</th><td>${v.mista}</td><td>${v.del}</td><td>${v.zb}</td><td>${v.minus?'−'+v.minus:0}</td><td><b>${String(v.cel).replace('-','−')}</b></td></tr>`).join('');
+  $('h-ti').textContent=(r.length>1?(r[0].h==ja?'Vyhráváš.':`Vyhrál ${r[0].h.jmeno}.`)+' ':'')+`Tvoje hra: ${cs(t.tahu,'tah','tahy','tahů')}, z toho ${t.bez} bez vyložení, ${cs(t.noci,'nocleh','noclehy','noclehů')}, odhozeno ${t.odhoz}, vzdané úseky ${t.vzdal}.`;
+  if(!S.poslat){$('h-ul').disabled=!S.db()||ulozeno==G.id;$('h-us2').textContent=ulozeno==G.id?'Uloženo.':S.db()?'':'Ukládání tady není dostupné.'}}
+ }
+const po=()=>{uloz();kresli()},spi=ms=>new Promise(r=>setTimeout(r,ms));
+async function boti(){if(bezi)return;bezi=true;const g=G;while(G==g&&G.na>0&&G.faze!='konec'){po();await spi(700);if(G!=g)break;X.bot(G)}bezi=false;if(G!=g)return boti();if(G?.na>0&&G.faze!='konec')return boti();po()}
+const konecTahu=()=>{sel=null;zpet=[];vzdat=false;zprava='';if(!X.konecTahu(G))return po();odLogu=G.log.length;po();if(G.na>0)boti()};
+const start=()=>{G=X.nova({start:+$('h-ob').value,boti:+$('h-bo').value,vyp:$('h-ci').value,noc:$('h-no').value});G.id=String(Date.now());nova=false;sel=null;zpet=[];vyb=[];zprava='';odLogu=0;$('h-po').value='';po()};
+$('h-ob').innerHTML=OBLASTI.slice(0,7).map((_,i)=>`<option value="${i}" ${i==3?'selected':''}>${i+1} až ${i+3}: ${OBLASTI[i][0]} …</option>`).join('');
+$('h-ci').innerHTML='<option value="nahodne">Náhodná</option>'+VYPRAVY.map(z=>`<option value="${z.id}">${z.nazev}</option>`).join('')+'<option value="">Bez podmínky, do 4 úseků</option>';
+$('h-st').onclick=start;$('h-zpet').onclick=()=>{nova=false;kresli()};$('h-nn').onclick=()=>{nova=true;kresli()};
+$('h-vo').onclick=e=>{const z=e.target.closest('.kb')?.dataset.z;if(z){vyb=vyb.includes(z)?vyb.filter(x=>x!=z):[...vyb,z];kresli()}};
+const vezmi=i=>{if(G.na||G.faze!='lizni')return;const id=X.vezmi(G,i);zprava=id?`Do ruky: ${najdi(id).c} ${najdi(id).nazev}.`:'Karty došly.';po()};
+$('h-na').onclick=e=>{const b=e.target.closest('.kb');if(b&&!b.disabled)vezmi(+b.dataset.n)};
+$('h-ru').onclick=e=>{const b=e.target.closest('.kb');if(!b||b.disabled)return;const id=b.dataset.id;if(G.faze=='odhod'){X.odhod(G,id);if(G.hr[0].ruka.length<=LIMIT)return konecTahu();return po()}sel=sel==id?null:id;vzdat=false;kresli();if(sel)$('h-us').querySelector('.slot')?.scrollIntoView({block:'nearest',inline:'center'})};
+$('h-us').onclick=e=>{const b=e.target.closest('.slot');if(!b||!sel)return;zpet.push(JSON.stringify(G));if(!X.zahraj(G,sel,+b.dataset.i,!!b.dataset.n))zpet.pop();sel=null;zprava='';po()};
+$('h-tl').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a!='vzdat')vzdat=false;
+ if(a=='nechat'){X.nechej(G,vyb);vyb=[];po()}else if(a=='balik')vezmi(-1);else if(a=='dzad'){X.vezmiZad(G);zprava='';po()}else if(a=='zpet'){G=JSON.parse(zpet.pop());sel=null;po()}
+ else if(a=='uzavrit'){const s=X.uzavri(G);G.uzavreno=true;zpet=[];sel=null;zprava=`Úsek za ${s.cel} bodů: místa ${s.mista}, délka ${s.del}, zadání ${s.zb}.`+(G.posledni===0?G.hr.length>1?' Soupeři mají ještě jeden tah.':' Tím hra končí.':'');po()}
+ else if(a=='vzdat'){if(!vzdat){vzdat=true;return kresli()}vzdat=false;X.vzdej(G);zprava='Úsek je pryč, můžeš začít nový.';po()}else if(a=='konec')konecTahu();else if(a=='znovu'){nova=true;kresli()}};
+const zaznam=g=>({kdy:new Date().toISOString(),oblasti:g.start+1,souperi:g.hr.length-1,verze:2,podminka:g.vyp?zad(g.vyp).nazev:'',cil:g.cil,nocleh:g.noc,kol:g.kolo,poznamka:$('h-po').value,hraci:g.hr.map(h=>({jmeno:h.jmeno,...X.vysledek(h),...h.st,nesplneno:h.zad.length,useky:h.hotove}))});
+$('h-ul').onclick=async()=>{if(S.poslat)return S.poslat(zaznam(G),$('h-us2'));const db=S.db();if(!db)return;$('h-ul').disabled=true;const g=G;try{await db.doc('partie/'+g.id).set(JSON.parse(JSON.stringify(zaznam(g))));ulozeno=g.id;kresli()}catch{$('h-us2').textContent='Uložení se nepovedlo, zkus to znovu.';$('h-ul').disabled=false}};
+let puv=null;try{puv=JSON.parse(localStorage.getItem(KL))}catch{}
+self.HRAT={ukaz(){if(!G&&platna(puv))G=puv;puv=null;kresli();if(G&&G.na>0&&G.faze!='konec')boti()},stav:()=>G,nacti(g){if(platna(g))G=g}};
+}
+
+STEZKA.spust();
+</script>
+</body></html>
