@@ -12,7 +12,7 @@ Prototyp karetní hry o cestě po severu Česka, z Ašska až do Beskyd. Z karet
 - Za uzavřený úsek dostaneš body za místa, délku a splněná zadání. Nesplněná zadání na konci body berou.
 - Podmínka výpravy, třeba Prodloužený víkend nebo Těžký batoh, mění pravidla pro celou partii.
 
-Celá pravidla jsou v testovací verzi v záložce Pravidla.
+Celá pravidla jsou v testovací verzi v záložce Pravidla. Tam je i PDF s pravidly a s kartami k tisku.
 
 ## Stav a zpětná vazba
 
@@ -33,7 +33,7 @@ Zdrojový kód je čisté HTML, CSS a JavaScript bez závislostí.
 | `karty.js` | vzhled karet |
 | `hra-ui.js` | ovládání partie |
 | `index.html`, `app.js` | vývojová stránka s úpravami karet, skládáním úseků a tiskem |
-| `vydani/` | šablona a skript testovací verze |
+| `vydani/` | šablona a skripty testovací verze a PDF |
 | `docs/` | poslední vydaná testovací verze, ručně se neupravuje |
 | `testy/` | kontroly a simulace |
 
@@ -43,10 +43,12 @@ Změny ve zdrojových souborech se hráčům samy neukážou. Nová testovací v
 
 ```sh
 node testy/rozbor.js && node testy/simulace.js   # kontrola pravidel a partie automatů
-node vydani/vydat.js 2                           # číslo nové verze
+node vydani/vydat.js 2                           # číslo nové verze, vytvoří i PDF (potřebuje Chrome)
 python3 testy/vydani.py                          # dohraje partii ve vydané verzi
 git add docs vydani/zmeny && git commit -m "Testovací verze 2" && git push
 ```
+
+PDF s pravidly a kartami zůstávají v `docs/ke-stazeni/` ke každé verzi a už se nemění.
 
 Nakonec otevři odkaz, který vypsal `vydat.js`, a klepni na **Publish release**. Tím vznikne i značka `test-2`.
 
